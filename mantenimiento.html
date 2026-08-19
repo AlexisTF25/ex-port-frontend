@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Mantenimiento - EX-Prot</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/mantenimineto.css">
+
+</head>
+<script src="js/paginacion.js"></script>
+<script src="js/filtros_rapidos.js"></script>
+
+
+<body class="bg-light">
+
+
+<nav class="navbar navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <span class="navbar-brand">
+            EX-Prot
+        </span>
+
+        <span class="text-white">
+            Gestión de Mantenimiento
+        </span>
+
+    </div>
+
+</nav>
+
+
+
+<div class="container mt-4">
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2>
+                Mantenimiento
+            </h2>
+
+            <p class="text-muted">
+                Control de mantenimiento y fallas de máquinas
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-secondary">← Volver al inicio</a>
+        <button
+            class="btn btn-primary"
+            onclick="abrirModal()"
+        >
+            + Nuevo mantenimiento
+        </button>
+        </div>
+
+    </div>
+
+
+
+    <!-- INDICADORES -->
+
+    <div class="row mb-4">
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Mantenimientos
+                    </h6>
+
+                    <h3 id="totalMantenimientos">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Preventivos
+                    </h6>
+
+                    <h3
+                        id="totalPreventivos"
+                        class="text-success"
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Correctivos
+                    </h6>
+
+                    <h3
+                        id="totalCorrectivos"
+                        class="text-warning"
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Costo total
+                    </h6>
+
+                    <h3 id="costoTotal">
+                        $0.00
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- SEGUNDA FILA -->
+
+    <div class="row mb-4">
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Fallas registradas
+                    </h6>
+
+                    <h3
+                        id="totalFallas"
+                        class="text-danger"
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Horas de mantenimiento
+                    </h6>
+
+                    <h3 id="horasTotales">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        % correctivos
+                    </h6>
+
+                    <h3 id="porcentajeCorrectivos">
+                        0%
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TABLA -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <strong>
+                Historial de mantenimiento
+            </strong>
+
+        </div>
+
+
+            <div class="card-body">
+
+                <div class="filter-controls mb-3" data-filter-controls>
+                    <input class="form-control" type="search" data-filter-target="#tablaMantenimiento" placeholder="Buscar por mantenimiento, máquina, tipo, técnico o estado...">
+                    <div class="quick-filter-buttons d-flex flex-wrap gap-2 mt-2" aria-label="Filtros de mantenimiento">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-value="">Todos</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-filter-value="Preventivo">Preventivo</button>
+                        <button type="button" class="btn btn-sm btn-outline-warning" data-filter-value="Correctivo">Correctivo</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-clear>Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Máquina</th>
+
+                            <th>Fecha</th>
+
+                            <th>Tipo</th>
+
+                            <th>Técnico</th>
+
+                            <th>Costo</th>
+
+                            <th>Duración</th>
+
+                            <th>Falla</th>
+
+                            <th>Estado</th>
+
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="tablaMantenimiento">
+
+                        <tr>
+
+                            <td
+                                colspan="10"
+                                class="text-center"
+                            >
+                                Cargando...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- MODAL -->
+
+<div
+    class="modal fade"
+    id="modalMantenimiento"
+    tabindex="-1"
+>
+
+    <div class="modal-dialog modal-xl">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModal"
+                >
+                    Nuevo mantenimiento
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="formMantenimiento">
+
+
+                    <input
+                        type="hidden"
+                        id="mantenimientoId"
+                    >
+
+
+                    <div class="row">
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Número de mantenimiento
+                            </label>
+
+                            <input
+                                type="text"
+                                id="mantenimiento"
+                                class="form-control"
+                                placeholder="MANT-001"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Máquina
+                            </label>
+
+                            <select
+                                id="maquina"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="">
+                                    Seleccionar máquina
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Fecha
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                id="fecha_mantenimiento"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Tipo de mantenimiento
+                            </label>
+
+                            <select
+                                id="tipo_mantenimiento"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="Preventivo">
+                                    Preventivo
+                                </option>
+
+                                <option value="Correctivo">
+                                    Correctivo
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Técnico responsable
+                            </label>
+
+                            <input
+                                type="text"
+                                id="tecnico_nombre"
+                                class="form-control"
+                                placeholder="Nombre del técnico"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                ID del técnico
+                            </label>
+
+                            <input
+                                type="text"
+                                id="tecnico_id"
+                                class="form-control"
+                                placeholder="TEC-001"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Costo
+                            </label>
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                id="costo"
+                                class="form-control"
+                                value="0"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Duración (horas)
+                            </label>
+
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                id="duracion_horas"
+                                class="form-control"
+                                value="0"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Estado
+                            </label>
+
+                            <select
+                                id="estado"
+                                class="form-select"
+                            >
+
+                                <option value="Completado">
+                                    Completado
+                                </option>
+
+                                <option value="En proceso">
+                                    En proceso
+                                </option>
+
+                                <option value="Pendiente">
+                                    Pendiente
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-12 mb-3">
+
+                            <label class="form-label">
+                                Actividades realizadas
+                            </label>
+
+                            <textarea
+                                id="actividades_realizadas"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Limpieza, cambio de aceite, ajuste..."
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                ¿Hubo falla?
+                            </label>
+
+                            <select
+                                id="hubo_falla"
+                                class="form-select"
+                                onchange="mostrarFalla()"
+                            >
+
+                                <option value="false">
+                                    No
+                                </option>
+
+                                <option value="true">
+                                    Sí
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div
+                            class="col-md-8 mb-3"
+                            id="campoFalla"
+                            style="display:none"
+                        >
+
+                            <label class="form-label">
+                                Descripción de la falla
+                            </label>
+
+                            <input
+                                type="text"
+                                id="descripcion_falla"
+                                class="form-control"
+                                placeholder="Descripción de la falla"
+                            >
+
+                        </div>
+
+
+                        <div class="col-12 mb-3">
+
+                            <label class="form-label">
+                                Observaciones
+                            </label>
+
+                            <textarea
+                                id="observaciones"
+                                class="form-control"
+                                rows="3"
+                            ></textarea>
+
+                        </div>
+
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="guardarMantenimiento()"
+                >
+                    Guardar
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+></script>
+
+
+<script>
+
+const API_URL =
+    "http://127.0.0.1:8000/api/mantenimiento/";
+
+const MAQUINAS_URL =
+    "http://127.0.0.1:8000/api/maquinas/";
+
+let modal;
+
+
+
+// ==========================================
+// CARGAR
+// ==========================================
+
+async function cargarMantenimiento(url = API_URL + "?page=1") {
+
+    try {
+
+        const respuesta =
+            await fetch(url);
+
+        const pagina =
+            await respuesta.json();
+        const datos = resultadoPagina(pagina);
+
+        mostrarMantenimiento(datos);
+
+        calcularIndicadores(datos);
+        renderizarPaginacion("tablaMantenimiento", pagina, cargarMantenimiento);
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "tablaMantenimiento"
+        ).innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="10"
+                    class="text-center text-danger"
+                >
+                    Error al cargar mantenimiento.
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+// ==========================================
+// MOSTRAR
+// ==========================================
+
+function mostrarMantenimiento(datos) {
+
+    const tabla =
+        document.getElementById(
+            "tablaMantenimiento"
+        );
+
+    tabla.innerHTML = "";
+
+
+    if (datos.length === 0) {
+
+        tabla.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="10"
+                    class="text-center"
+                >
+                    No hay mantenimientos registrados.
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    datos.forEach(item => {
+
+        tabla.innerHTML += `
+
+            <tr>
+
+                <td>
+                    <strong>
+                        ${item.mantenimiento}
+                    </strong>
+                </td>
+
+                <td>
+                    ${item.maquina_nombre}
+                </td>
+
+                <td>
+                    ${new Date(
+                        item.fecha_mantenimiento
+                    ).toLocaleDateString()}
+                </td>
+
+                <td>
+
+                    <span class="badge
+                        ${
+                            item.tipo_mantenimiento ===
+                            "Preventivo"
+                            ? "bg-success"
+                            : "bg-warning text-dark"
+                        }
+                    ">
+
+                        ${item.tipo_mantenimiento}
+
+                    </span>
+
+                </td>
+
+                <td>
+                    ${item.tecnico_nombre || '-'}
+                </td>
+
+                <td>
+                    $${Number(
+                        item.costo
+                    ).toFixed(2)}
+                </td>
+
+                <td>
+                    ${item.duracion_horas} h
+                </td>
+
+                <td>
+
+                    ${
+                        item.hubo_falla
+                        ? '<span class="badge bg-danger">Sí</span>'
+                        : '<span class="badge bg-success">No</span>'
+                    }
+
+                </td>
+
+                <td>
+
+                    <span class="badge bg-secondary">
+
+                        ${item.estado}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-sm btn-warning"
+                        onclick="editarMantenimiento('${item.id}')"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="btn btn-sm btn-danger"
+                        onclick="eliminarMantenimiento('${item.id}')"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+
+// ==========================================
+// INDICADORES
+// ==========================================
+
+function calcularIndicadores(datos) {
+
+
+    const total =
+        datos.length;
+
+
+    const preventivos =
+        datos.filter(
+            item =>
+                item.tipo_mantenimiento ===
+                "Preventivo"
+        ).length;
+
+
+    const correctivos =
+        datos.filter(
+            item =>
+                item.tipo_mantenimiento ===
+                "Correctivo"
+        ).length;
+
+
+    const fallas =
+        datos.filter(
+            item =>
+                item.hubo_falla === true
+        ).length;
+
+
+    const costo =
+        datos.reduce(
+            (total, item) =>
+                total +
+                Number(item.costo),
+            0
+        );
+
+
+    const horas =
+        datos.reduce(
+            (total, item) =>
+                total +
+                Number(
+                    item.duracion_horas
+                ),
+            0
+        );
+
+
+    const porcentajeCorrectivos =
+        total > 0
+            ? (
+                correctivos /
+                total
+            ) * 100
+            : 0;
+
+
+    document.getElementById(
+        "totalMantenimientos"
+    ).textContent =
+        total;
+
+
+    document.getElementById(
+        "totalPreventivos"
+    ).textContent =
+        preventivos;
+
+
+    document.getElementById(
+        "totalCorrectivos"
+    ).textContent =
+        correctivos;
+
+
+    document.getElementById(
+        "totalFallas"
+    ).textContent =
+        fallas;
+
+
+    document.getElementById(
+        "costoTotal"
+    ).textContent =
+        "$" + costo.toFixed(2);
+
+
+    document.getElementById(
+        "horasTotales"
+    ).textContent =
+        horas.toFixed(2);
+
+
+    document.getElementById(
+        "porcentajeCorrectivos"
+    ).textContent =
+        porcentajeCorrectivos.toFixed(2)
+        + "%";
+
+}
+
+
+
+// ==========================================
+// CARGAR MÁQUINAS
+// ==========================================
+
+async function cargarMaquinas() {
+
+    try {
+
+        const respuesta =
+            await fetch(MAQUINAS_URL);
+
+        const maquinas =
+            await respuesta.json();
+
+
+        const select =
+            document.getElementById(
+                "maquina"
+            );
+
+
+        maquinas.forEach(maquina => {
+
+            select.innerHTML += `
+
+                <option value="${maquina.id}">
+
+                    ${maquina.identificacion}
+                    -
+                    ${maquina.nombre}
+
+                </option>
+
+            `;
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+
+// ==========================================
+// MOSTRAR CAMPO FALLA
+// ==========================================
+
+function mostrarFalla() {
+
+    const valor =
+        document.getElementById(
+            "hubo_falla"
+        ).value;
+
+
+    document.getElementById(
+        "campoFalla"
+    ).style.display =
+        valor === "true"
+            ? "block"
+            : "none";
+
+}
+
+
+
+// ==========================================
+// ABRIR MODAL
+// ==========================================
+
+function abrirModal() {
+
+    document
+        .getElementById(
+            "formMantenimiento"
+        )
+        .reset();
+
+
+    document.getElementById(
+        "mantenimientoId"
+    ).value = "";
+
+
+    document.getElementById(
+        "campoFalla"
+    ).style.display =
+        "none";
+
+
+    document.getElementById(
+        "tituloModal"
+    ).textContent =
+        "Nuevo mantenimiento";
+
+
+    modal.show();
+
+}
+
+
+
+// ==========================================
+// GUARDAR
+// ==========================================
+
+async function guardarMantenimiento() {
+
+    if (!document.getElementById("formMantenimiento").reportValidity()) {
+        return;
+    }
+
+
+    const id =
+        document.getElementById(
+            "mantenimientoId"
+        ).value;
+
+
+    const maquina =
+        document.getElementById(
+            "maquina"
+        );
+
+
+    const huboFalla =
+        document.getElementById(
+            "hubo_falla"
+        ).value === "true";
+
+
+    const datos = {
+
+
+        mantenimiento:
+            document.getElementById(
+                "mantenimiento"
+            ).value,
+
+
+        maquina_id:
+            maquina.value,
+
+
+        maquina_nombre:
+            maquina.options[
+                maquina.selectedIndex
+            ].text,
+
+
+        fecha_mantenimiento:
+            document.getElementById(
+                "fecha_mantenimiento"
+            ).value,
+
+
+        tipo_mantenimiento:
+            document.getElementById(
+                "tipo_mantenimiento"
+            ).value,
+
+
+        actividades_realizadas:
+            document.getElementById(
+                "actividades_realizadas"
+            ).value,
+
+
+        tecnico_id:
+            document.getElementById(
+                "tecnico_id"
+            ).value,
+
+
+        tecnico_nombre:
+            document.getElementById(
+                "tecnico_nombre"
+            ).value,
+
+
+        costo:
+            document.getElementById(
+                "costo"
+            ).value,
+
+
+        duracion_horas:
+            document.getElementById(
+                "duracion_horas"
+            ).value,
+
+
+        hubo_falla:
+            huboFalla,
+
+
+        descripcion_falla:
+            document.getElementById(
+                "descripcion_falla"
+            ).value,
+
+
+        estado:
+            document.getElementById(
+                "estado"
+            ).value,
+
+
+        observaciones:
+            document.getElementById(
+                "observaciones"
+            ).value
+
+    };
+
+
+    try {
+
+
+        const respuesta =
+            await fetch(
+
+                id
+                    ? `${API_URL}${id}/`
+                    : API_URL,
+
+                {
+
+                    method:
+                        id
+                            ? "PUT"
+                            : "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify(
+                            datos
+                        )
+
+                }
+
+            );
+
+
+        if (!respuesta.ok) {
+
+            const error =
+                await respuesta.json();
+
+            console.error(error);
+
+            alert(
+                "No se pudo guardar el mantenimiento."
+            );
+
+            return;
+
+        }
+
+
+        modal.hide();
+
+        cargarMantenimiento();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// EDITAR
+// ==========================================
+
+async function editarMantenimiento(id) {
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `${API_URL}${id}/`
+            );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el mantenimiento.");
+        }
+
+
+        const item =
+            await respuesta.json();
+
+
+        document.getElementById(
+            "mantenimientoId"
+        ).value =
+            item.id;
+
+
+        document.getElementById(
+            "mantenimiento"
+        ).value =
+            item.mantenimiento;
+
+
+        document.getElementById(
+            "maquina"
+        ).value =
+            item.maquina_id;
+
+
+        document.getElementById(
+            "fecha_mantenimiento"
+        ).value =
+            item.fecha_mantenimiento
+                .slice(0, 16);
+
+
+        document.getElementById(
+            "tipo_mantenimiento"
+        ).value =
+            item.tipo_mantenimiento;
+
+
+        document.getElementById(
+            "actividades_realizadas"
+        ).value =
+            item.actividades_realizadas;
+
+
+        document.getElementById(
+            "tecnico_id"
+        ).value =
+            item.tecnico_id || "";
+
+
+        document.getElementById(
+            "tecnico_nombre"
+        ).value =
+            item.tecnico_nombre || "";
+
+
+        document.getElementById(
+            "costo"
+        ).value =
+            item.costo;
+
+
+        document.getElementById(
+            "duracion_horas"
+        ).value =
+            item.duracion_horas;
+
+
+        document.getElementById(
+            "hubo_falla"
+        ).value =
+            item.hubo_falla
+                ? "true"
+                : "false";
+
+
+        document.getElementById(
+            "descripcion_falla"
+        ).value =
+            item.descripcion_falla || "";
+
+
+        document.getElementById(
+            "estado"
+        ).value =
+            item.estado;
+
+
+        document.getElementById(
+            "observaciones"
+        ).value =
+            item.observaciones || "";
+
+
+        mostrarFalla();
+
+
+        document.getElementById(
+            "tituloModal"
+        ).textContent =
+            "Editar mantenimiento";
+
+
+        modal.show();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "No se pudo cargar el mantenimiento."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// ELIMINAR
+// ==========================================
+
+async function eliminarMantenimiento(id) {
+
+
+    if (
+        !confirm(
+            "¿Deseas eliminar este mantenimiento?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+
+                `${API_URL}${id}/`,
+
+                {
+                    method: "DELETE"
+                }
+
+            );
+
+
+        if (!respuesta.ok) {
+
+            alert(
+                "No se pudo eliminar."
+            );
+
+            return;
+
+        }
+
+
+        cargarMantenimiento();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// INICIALIZAR
+// ==========================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    async () => {
+
+        modal =
+            new bootstrap.Modal(
+                document.getElementById(
+                    "modalMantenimiento"
+                )
+            );
+
+
+        await cargarMaquinas();
+
+        await cargarMantenimiento();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

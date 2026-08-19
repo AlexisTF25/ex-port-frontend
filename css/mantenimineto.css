@@ -1,0 +1,263 @@
+/* Tema claro de Producción: prioriza contraste y lectura de la información. */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+/*
+ * GUÍA RÁPIDA DE EDICIÓN
+ * Variables = colores del tema; body/nav = fondo y encabezado; .card = tarjetas;
+ * .btn = botones; .table = tablas; .form-* = campos; .modal = ventanas;
+ * @media al final = ajustes para celular.
+ */
+
+:root {
+    --industrial-black: #1f2937;
+    --industrial-panel: #ffffff;
+    --industrial-surface: #f8fafc;
+    --industrial-line: #d8dee8;
+    --industrial-text: #1f2937;
+    --industrial-muted: #64748b;
+    --industrial-orange: #d96d12;
+    --industrial-orange-light: #f58a2a;
+}
+
+body.bg-light {
+    min-height: 100vh;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
+    color: var(--industrial-text) !important;
+    background-color: #f5f7fb !important;
+    background-image: none !important;
+}
+
+.navbar.navbar-dark.bg-dark {
+    min-height: 76px;
+    padding: 14px max(24px, calc((100% - 1320px) / 2));
+    background: var(--industrial-black) !important;
+    border-bottom: 4px solid var(--industrial-orange);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, .2);
+}
+
+.navbar-brand {
+    color: #ffffff !important;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 var(--industrial-orange);
+}
+
+.navbar-brand::before {
+    content: '⚙ ';
+    color: var(--industrial-orange);
+}
+
+.navbar .text-white {
+    color: #e2e8f0 !important;
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.container {
+    max-width: 1320px;
+}
+
+.container.mt-4, .container.py-4 {
+    margin-top: 2.5rem !important;
+}
+
+h1, h2, h3, h4, h5, h6, .form-label, .card-header {
+    color: var(--industrial-text);
+}
+
+h2 {
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+h2::before {
+    content: '◈ ';
+    color: var(--industrial-orange);
+}
+
+.text-muted, small.text-muted {
+    color: var(--industrial-muted) !important;
+}
+
+.card {
+    overflow: hidden;
+    color: var(--industrial-text);
+    background: var(--industrial-panel);
+    border: 1px solid var(--industrial-line) !important;
+    border-radius: 7px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .08) !important;
+}
+
+.row > [class*='col'] > .card:not(.h-100) {
+    height: calc(100% - 8px);
+}
+
+.card-body {
+    background: var(--industrial-panel);
+}
+
+.card-header {
+    padding: .9rem 1.25rem;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--industrial-line);
+    font-weight: 600;
+    letter-spacing: .4px;
+}
+
+.row.mb-4 > [class*='col'] .card {
+    border-left: 5px solid var(--industrial-orange) !important;
+}
+
+.card h3 {
+    margin: .2rem 0 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.card h6 {
+    margin-bottom: .55rem;
+    color: var(--industrial-muted) !important;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.text-danger { color: #c62828 !important; }
+.text-success { color: #237a48 !important; }
+
+.btn {
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .18);
+}
+
+.btn-primary {
+    --bs-btn-color: #17120d;
+    --bs-btn-bg: var(--industrial-orange);
+    --bs-btn-border-color: var(--industrial-orange);
+    --bs-btn-hover-color: #17120d;
+    --bs-btn-hover-bg: var(--industrial-orange-light);
+    --bs-btn-hover-border-color: var(--industrial-orange-light);
+    --bs-btn-active-color: #17120d;
+    --bs-btn-active-bg: var(--industrial-orange-light);
+    --bs-btn-active-border-color: var(--industrial-orange-light);
+}
+
+.btn-success {
+    --bs-btn-bg: #3d9b67;
+    --bs-btn-border-color: #3d9b67;
+    --bs-btn-hover-bg: #52ae79;
+    --bs-btn-hover-border-color: #52ae79;
+}
+
+.table {
+    --bs-table-color: var(--industrial-text);
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: #f8fafc;
+    --bs-table-hover-color: var(--industrial-text);
+    --bs-table-hover-bg: rgba(230, 126, 34, .12);
+    --bs-table-border-color: var(--industrial-line);
+    margin-bottom: 0;
+}
+
+.table > :not(caption) > * > * {
+    padding: .85rem .7rem;
+    vertical-align: middle;
+}
+
+.table-dark {
+    --bs-table-color: var(--industrial-text);
+    --bs-table-bg: #e9eef5;
+    --bs-table-border-color: var(--industrial-line);
+}
+
+.table thead th {
+    font-size: .73rem;
+    letter-spacing: .65px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.form-control, .form-select {
+    color: var(--industrial-text);
+    background-color: #ffffff;
+    border-color: #b8c3d1;
+}
+
+.form-control:focus, .form-select:focus {
+    color: var(--industrial-text);
+    background-color: #ffffff;
+    border-color: var(--industrial-orange);
+    box-shadow: 0 0 0 .2rem rgba(230, 126, 34, .2);
+}
+
+.form-control::placeholder {
+    color: #7b8794;
+}
+
+.form-select {
+    --bs-form-select-bg-img: none;
+    padding-right: .75rem;
+}
+
+.form-select option {
+    color: var(--industrial-text);
+    background: #ffffff;
+}
+
+.modal-content {
+    color: var(--industrial-text);
+    background: var(--industrial-panel);
+    border: 1px solid var(--industrial-line);
+    box-shadow: 0 16px 45px rgba(15, 23, 42, .22);
+}
+
+.modal-header, .modal-footer {
+    background: #f8fafc;
+    border-color: var(--industrial-line);
+}
+
+.btn-close {
+    filter: none;
+}
+
+pre {
+    color: var(--industrial-text);
+    background: #f8fafc !important;
+    border: 1px solid var(--industrial-line);
+    border-left: 4px solid var(--industrial-orange);
+}
+
+a[style*='position:fixed'] {
+    background: var(--industrial-orange) !important;
+    color: #17120d !important;
+    border-radius: 4px !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .45) !important;
+}
+
+@media (max-width: 576px) {
+    .navbar.navbar-dark.bg-dark {
+        align-items: flex-start;
+        gap: .45rem;
+    }
+
+    .navbar .container-fluid {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .container.mt-4, .container.py-4 {
+        margin-top: 1.5rem !important;
+    }
+}

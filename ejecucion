@@ -1,0 +1,22 @@
+EJECUTAR FRONTEND EX-PROT
+
+1. Primero iniciar el backend siguiendo las instrucciones del archivo:
+	C:\EX-Prot\backend\ejecucion
+
+2. Abrir otra ventana de PowerShell.
+
+3. Entrar a la carpeta principal del proyecto:
+	cd C:\EX-Prot
+
+4. Iniciar el servidor del frontend:
+	python -m http.server 3000 --directory .
+
+5. Mantener esta terminal abierta.
+
+6. Abrir el sistema en el navegador:
+	http://localhost:3000/frontend/index.html
+
+Página de reportes:
+http://localhost:3000/frontend/reportes.html
+
+Para detener el servidor, presionar CTRL+C.

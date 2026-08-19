@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Paros de Producción - EX-Prot</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/paros.css">
+
+</head>
+<script src="js/paginacion.js"></script>
+<script src="js/filtros_rapidos.js"></script>
+
+
+<body class="bg-light">
+
+
+<nav class="navbar navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <span class="navbar-brand">
+            EX-Prot
+        </span>
+
+        <span class="text-white">
+            Paros de Producción
+        </span>
+
+    </div>
+
+</nav>
+
+
+
+<div class="container mt-4">
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2>
+                Paros de Producción
+            </h2>
+
+            <p class="text-muted">
+                Control de tiempos muertos y causas de paro
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-secondary">← Volver al inicio</a>
+        <button
+            class="btn btn-primary"
+            onclick="abrirModal()"
+        >
+            + Nuevo paro
+        </button>
+        </div>
+
+    </div>
+
+
+
+    <!-- INDICADORES -->
+
+    <div class="row mb-4">
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Total de paros
+                    </h6>
+
+                    <h3 id="totalParos">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Tiempo muerto
+                    </h6>
+
+                    <h3
+                        id="tiempoMuerto"
+                        class="text-danger"
+                    >
+                        0 min
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Promedio por paro
+                    </h6>
+
+                    <h3 id="promedioParo">
+                        0 min
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Paros relacionados
+                    </h6>
+
+                    <h3 id="parosMantenimiento">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TABLA -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <strong>
+                Registro de paros
+            </strong>
+
+        </div>
+
+
+            <div class="card-body">
+
+                <div class="filter-controls mb-3" data-filter-controls>
+                    <input class="form-control" type="search" data-filter-target="#tablaParos" placeholder="Buscar por paro, máquina, línea, tipo, causa o estado...">
+                    <div class="quick-filter-buttons d-flex flex-wrap gap-2 mt-2" aria-label="Filtros de paros">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-value="">Todos</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" data-filter-value="Finalizado">Finalizados</button>
+                        <button type="button" class="btn btn-sm btn-outline-warning" data-filter-value="Mantenimiento">Mantenimiento</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-clear>Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Paro</th>
+
+                            <th>Máquina</th>
+
+                            <th>Línea</th>
+
+                            <th>Fecha</th>
+
+                            <th>Inicio</th>
+
+                            <th>Fin</th>
+
+                            <th>Duración</th>
+
+                            <th>Tipo</th>
+
+                            <th>Causa</th>
+
+                            <th>Mantenimiento</th>
+
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="tablaParos">
+
+                        <tr>
+
+                            <td
+                                colspan="11"
+                                class="text-center"
+                            >
+                                Cargando...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- MODAL -->
+
+<div
+    class="modal fade"
+    id="modalParo"
+    tabindex="-1"
+>
+
+    <div class="modal-dialog modal-xl">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModal"
+                >
+                    Nuevo paro
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="formParo">
+
+
+                    <input
+                        type="hidden"
+                        id="paroId"
+                    >
+
+
+                    <div class="row">
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Número de paro
+                            </label>
+
+                            <input
+                                type="text"
+                                id="paro"
+                                class="form-control"
+                                placeholder="PARO-001"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Máquina
+                            </label>
+
+                            <select
+                                id="maquina"
+                                class="form-select"
+                                onchange="actualizarMantenimientos()"
+                                required
+                            >
+
+                                <option value="">
+                                    Seleccionar máquina
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Línea de producción
+                            </label>
+
+                            <input
+                                type="text"
+                                id="linea_produccion"
+                                class="form-control"
+                                placeholder="Línea 1"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Producción relacionada
+                            </label>
+
+                            <select
+                                id="produccion"
+                                class="form-select"
+                                onchange="aplicarProduccion()"
+                            >
+                                <option value="">
+                                    Sin producción asociada
+                                </option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Fecha
+                            </label>
+
+                            <input
+                                type="date"
+                                id="fecha_paro"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Hora de inicio
+                            </label>
+
+                            <input
+                                type="time"
+                                id="hora_inicio"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Hora de finalización
+                            </label>
+
+                            <input
+                                type="time"
+                                id="hora_fin"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Tipo de paro
+                            </label>
+
+                            <select
+                                id="tipo_paro"
+                                class="form-select"
+                                required
+                            >
+
+                                <option value="">
+                                    Seleccionar tipo
+                                </option>
+
+                                <option value="Falla mecánica">
+                                    Falla mecánica
+                                </option>
+
+                                <option value="Falla eléctrica">
+                                    Falla eléctrica
+                                </option>
+
+                                <option value="Mantenimiento">
+                                    Mantenimiento
+                                </option>
+
+                                <option value="Falta de material">
+                                    Falta de material
+                                </option>
+
+                                <option value="Falta de personal">
+                                    Falta de personal
+                                </option>
+
+                                <option value="Calidad">
+                                    Problema de calidad
+                                </option>
+
+                                <option value="Cambio de producto">
+                                    Cambio de producto
+                                </option>
+
+                                <option value="Otro">
+                                    Otro
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Causa
+                            </label>
+
+                            <input
+                                type="text"
+                                id="causa"
+                                class="form-control"
+                                placeholder="Descripción de la causa"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                ¿Relacionado con mantenimiento?
+                            </label>
+
+                            <select
+                                id="mantenimiento_relacionado"
+                                class="form-select"
+                                onchange="mostrarMantenimiento()"
+                            >
+
+                                <option value="false">
+                                    No
+                                </option>
+
+                                <option value="true">
+                                    Sí
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div
+                            class="col-md-4 mb-3"
+                            id="campoMantenimiento"
+                            style="display:none"
+                        >
+
+                            <label class="form-label">
+                                Mantenimiento relacionado
+                            </label>
+
+                            <select
+                                id="mantenimiento_id"
+                                class="form-select"
+                            >
+                                <option value="">
+                                    Seleccionar mantenimiento
+                                </option>
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Estado
+                            </label>
+
+                            <select
+                                id="estado"
+                                class="form-select"
+                            >
+
+                                <option value="Finalizado">
+                                    Finalizado
+                                </option>
+
+                                <option value="En proceso">
+                                    En proceso
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-12 mb-3">
+
+                            <label class="form-label">
+                                Observaciones
+                            </label>
+
+                            <textarea
+                                id="observaciones"
+                                class="form-control"
+                                rows="3"
+                            ></textarea>
+
+                        </div>
+
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="guardarParo()"
+                >
+                    Guardar
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+></script>
+
+
+<script>
+
+const API_URL =
+    "http://127.0.0.1:8000/api/paros/";
+
+const MAQUINAS_URL =
+    "http://127.0.0.1:8000/api/maquinas/";
+
+const PRODUCCION_URL =
+    "http://127.0.0.1:8000/api/produccion/";
+
+const MANTENIMIENTO_URL =
+    "http://127.0.0.1:8000/api/mantenimiento/";
+
+let modal;
+
+let produccionesDisponibles = [];
+
+let mantenimientosDisponibles = [];
+
+
+
+// ==========================================
+// CARGAR PAROS
+// ==========================================
+
+async function cargarParos(url = API_URL + "?page=1") {
+
+    try {
+
+        const respuesta =
+            await fetch(url);
+
+        const pagina =
+            await respuesta.json();
+        const datos = resultadoPagina(pagina);
+
+        mostrarParos(datos);
+
+        calcularIndicadores(datos);
+        renderizarPaginacion("tablaParos", pagina, cargarParos);
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "tablaParos"
+        ).innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="11"
+                    class="text-center text-danger"
+                >
+                    Error al cargar los paros.
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+// ==========================================
+// MOSTRAR
+// ==========================================
+
+function mostrarParos(datos) {
+
+    const tabla =
+        document.getElementById(
+            "tablaParos"
+        );
+
+    tabla.innerHTML = "";
+
+
+    if (datos.length === 0) {
+
+        tabla.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="11"
+                    class="text-center"
+                >
+                    No hay paros registrados.
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    datos.forEach(item => {
+
+        tabla.innerHTML += `
+
+            <tr>
+
+                <td>
+                    <strong>
+                        ${item.paro}
+                    </strong>
+                </td>
+
+                <td>
+                    ${item.maquina_nombre}
+                </td>
+
+                <td>
+                    ${item.linea_produccion}
+                </td>
+
+                <td>
+                    ${item.fecha_paro}
+                </td>
+
+                <td>
+                    ${item.hora_inicio}
+                </td>
+
+                <td>
+                    ${item.hora_fin}
+                </td>
+
+                <td>
+
+                    <span class="badge bg-danger">
+
+                        ${item.duracion_minutos} min
+
+                    </span>
+
+                </td>
+
+                <td>
+                    ${item.tipo_paro}
+                </td>
+
+                <td>
+                    ${item.causa}
+                </td>
+
+                <td>
+
+                    ${
+                        item.mantenimiento_relacionado
+                        ? '<span class="badge bg-warning text-dark">Sí</span>'
+                        : '<span class="badge bg-secondary">No</span>'
+                    }
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-sm btn-warning"
+                        onclick="editarParo('${item.id}')"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="btn btn-sm btn-danger"
+                        onclick="eliminarParo('${item.id}')"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+
+// ==========================================
+// INDICADORES
+// ==========================================
+
+function calcularIndicadores(datos) {
+
+
+    const total =
+        datos.length;
+
+
+    const tiempo =
+        datos.reduce(
+            (total, item) =>
+                total +
+                Number(
+                    item.duracion_minutos
+                ),
+            0
+        );
+
+
+    const promedio =
+        total > 0
+            ? tiempo / total
+            : 0;
+
+
+    const relacionados =
+        datos.filter(
+            item =>
+                item.mantenimiento_relacionado
+                === true
+        ).length;
+
+
+    document.getElementById(
+        "totalParos"
+    ).textContent =
+        total;
+
+
+    document.getElementById(
+        "tiempoMuerto"
+    ).textContent =
+        tiempo.toFixed(2)
+        + " min";
+
+
+    document.getElementById(
+        "promedioParo"
+    ).textContent =
+        promedio.toFixed(2)
+        + " min";
+
+
+    document.getElementById(
+        "parosMantenimiento"
+    ).textContent =
+        relacionados;
+
+}
+
+
+
+// ==========================================
+// CARGAR MÁQUINAS
+// ==========================================
+
+async function cargarMaquinas() {
+
+    try {
+
+        const respuesta =
+            await fetch(MAQUINAS_URL);
+
+        const maquinas =
+            await respuesta.json();
+
+
+        const select =
+            document.getElementById(
+                "maquina"
+            );
+
+
+        maquinas.forEach(maquina => {
+
+            select.innerHTML += `
+
+                <option value="${maquina.id}">
+
+                    ${maquina.identificacion}
+                    -
+                    ${maquina.nombre}
+
+                </option>
+
+            `;
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+
+// ==========================================
+// REFERENCIAS RELACIONADAS
+// ==========================================
+
+async function cargarProducciones() {
+
+    try {
+
+        const respuesta = await fetch(PRODUCCION_URL);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron cargar las producciones.");
+        }
+
+        produccionesDisponibles = await respuesta.json();
+        const select = document.getElementById("produccion");
+
+        produccionesDisponibles.forEach(produccion => {
+            select.innerHTML += `
+                <option value="${produccion.id}">
+                    ${produccion.orden} - ${produccion.producto_nombre}
+                </option>
+            `;
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+async function cargarMantenimientos() {
+
+    try {
+
+        const respuesta = await fetch(MANTENIMIENTO_URL);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudieron cargar los mantenimientos.");
+        }
+
+        mantenimientosDisponibles = await respuesta.json();
+        actualizarMantenimientos();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+function actualizarMantenimientos(mantenimientoSeleccionado = "") {
+
+    const maquinaId = document.getElementById("maquina").value;
+    const select = document.getElementById("mantenimiento_id");
+
+    select.innerHTML = '<option value="">Seleccionar mantenimiento</option>';
+
+    mantenimientosDisponibles
+        .filter(item => !maquinaId || String(item.maquina_id) === String(maquinaId))
+        .forEach(item => {
+            select.innerHTML += `
+                <option value="${item.id}">
+                    ${item.mantenimiento} - ${item.tipo_mantenimiento}
+                </option>
+            `;
+        });
+
+    select.value = mantenimientoSeleccionado;
+
+}
+
+
+function aplicarProduccion() {
+
+    const produccionId = document.getElementById("produccion").value;
+    const produccion = produccionesDisponibles.find(
+        item => String(item.id) === String(produccionId)
+    );
+
+    if (!produccion) {
+        return;
+    }
+
+    document.getElementById("maquina").value = produccion.maquina_id || "";
+    document.getElementById("linea_produccion").value =
+        produccion.linea_produccion || "";
+    actualizarMantenimientos();
+
+}
+
+
+// ==========================================
+// MOSTRAR MANTENIMIENTO
+// ==========================================
+
+function mostrarMantenimiento() {
+
+    const valor =
+        document.getElementById(
+            "mantenimiento_relacionado"
+        ).value;
+
+
+    document.getElementById(
+        "campoMantenimiento"
+    ).style.display =
+        valor === "true"
+            ? "block"
+            : "none";
+
+}
+
+
+
+// ==========================================
+// ABRIR MODAL
+// ==========================================
+
+function abrirModal() {
+
+    document
+        .getElementById(
+            "formParo"
+        )
+        .reset();
+
+
+    document.getElementById(
+        "paroId"
+    ).value = "";
+
+
+    document.getElementById(
+        "campoMantenimiento"
+    ).style.display =
+        "none";
+
+
+    document.getElementById(
+        "tituloModal"
+    ).textContent =
+        "Nuevo paro";
+
+
+    modal.show();
+
+}
+
+
+
+// ==========================================
+// GUARDAR
+// ==========================================
+
+async function guardarParo() {
+
+    if (!document.getElementById("formParo").reportValidity()) {
+        return;
+    }
+
+
+    const id =
+        document.getElementById(
+            "paroId"
+        ).value;
+
+
+    const maquina =
+        document.getElementById(
+            "maquina"
+        );
+
+
+    const inicio =
+        document.getElementById(
+            "hora_inicio"
+        ).value;
+
+
+    const fin =
+        document.getElementById(
+            "hora_fin"
+        ).value;
+
+
+    if (fin <= inicio) {
+
+        alert(
+            "La hora de finalización debe ser posterior a la hora de inicio."
+        );
+
+        return;
+
+    }
+
+
+    const relacionado =
+        document.getElementById(
+            "mantenimiento_relacionado"
+        ).value === "true";
+
+    const mantenimientoId =
+        document.getElementById(
+            "mantenimiento_id"
+        ).value.trim();
+
+    if (relacionado && !mantenimientoId) {
+
+        alert("Indica el ID del mantenimiento relacionado.");
+
+        return;
+
+    }
+
+
+    const datos = {
+
+
+        paro:
+            document.getElementById(
+                "paro"
+            ).value,
+
+
+        maquina_id:
+            maquina.value,
+
+
+        maquina_nombre:
+            maquina.options[
+                maquina.selectedIndex
+            ].text,
+
+        produccion_id:
+            document.getElementById("produccion").value || null,
+
+
+        linea_produccion:
+            document.getElementById(
+                "linea_produccion"
+            ).value,
+
+
+        fecha_paro:
+            document.getElementById(
+                "fecha_paro"
+            ).value,
+
+
+        hora_inicio:
+            inicio,
+
+
+        hora_fin:
+            fin,
+
+
+        tipo_paro:
+            document.getElementById(
+                "tipo_paro"
+            ).value,
+
+
+        causa:
+            document.getElementById(
+                "causa"
+            ).value,
+
+
+        mantenimiento_id:
+            relacionado
+                ? mantenimientoId
+                : null,
+
+
+        mantenimiento_relacionado:
+            relacionado,
+
+
+        estado:
+            document.getElementById(
+                "estado"
+            ).value,
+
+
+        observaciones:
+            document.getElementById(
+                "observaciones"
+            ).value
+
+    };
+
+
+    try {
+
+
+        const respuesta =
+            await fetch(
+
+                id
+                    ? `${API_URL}${id}/`
+                    : API_URL,
+
+                {
+
+                    method:
+                        id
+                            ? "PUT"
+                            : "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify(
+                            datos
+                        )
+
+                }
+
+            );
+
+
+        if (!respuesta.ok) {
+
+            const error =
+                await respuesta.json();
+
+            console.error(error);
+
+            alert(
+                "No se pudo guardar el paro."
+            );
+
+            return;
+
+        }
+
+
+        modal.hide();
+
+        cargarParos();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// EDITAR
+// ==========================================
+
+async function editarParo(id) {
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `${API_URL}${id}/`
+            );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar el paro.");
+        }
+
+
+        const item =
+            await respuesta.json();
+
+
+        document.getElementById(
+            "paroId"
+        ).value =
+            item.id;
+
+
+        document.getElementById(
+            "paro"
+        ).value =
+            item.paro;
+
+
+        document.getElementById(
+            "maquina"
+        ).value =
+            item.maquina_id;
+
+
+        document.getElementById("produccion").value =
+            item.produccion_id || "";
+
+        actualizarMantenimientos(item.mantenimiento_id || "");
+
+
+        document.getElementById(
+            "linea_produccion"
+        ).value =
+            item.linea_produccion;
+
+
+        document.getElementById(
+            "fecha_paro"
+        ).value =
+            item.fecha_paro;
+
+
+        document.getElementById(
+            "hora_inicio"
+        ).value =
+            item.hora_inicio;
+
+
+        document.getElementById(
+            "hora_fin"
+        ).value =
+            item.hora_fin;
+
+
+        document.getElementById(
+            "tipo_paro"
+        ).value =
+            item.tipo_paro;
+
+
+        document.getElementById(
+            "causa"
+        ).value =
+            item.causa;
+
+
+        document.getElementById(
+            "mantenimiento_relacionado"
+        ).value =
+            item.mantenimiento_relacionado
+                ? "true"
+                : "false";
+
+
+        document.getElementById(
+            "estado"
+        ).value =
+            item.estado;
+
+
+        document.getElementById(
+            "observaciones"
+        ).value =
+            item.observaciones || "";
+
+
+        mostrarMantenimiento();
+
+
+        document.getElementById(
+            "tituloModal"
+        ).textContent =
+            "Editar paro";
+
+
+        modal.show();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "No se pudo cargar el paro."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// ELIMINAR
+// ==========================================
+
+async function eliminarParo(id) {
+
+    if (
+        !confirm(
+            "¿Deseas eliminar este paro?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+
+                `${API_URL}${id}/`,
+
+                {
+                    method: "DELETE"
+                }
+
+            );
+
+
+        if (!respuesta.ok) {
+
+            alert(
+                "No se pudo eliminar."
+            );
+
+            return;
+
+        }
+
+
+        cargarParos();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// INICIALIZAR
+// ==========================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    async () => {
+
+        modal =
+            new bootstrap.Modal(
+                document.getElementById(
+                    "modalParo"
+                )
+            );
+
+
+        await cargarMaquinas();
+
+        await cargarProducciones();
+
+        await cargarMantenimientos();
+
+        await cargarParos();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

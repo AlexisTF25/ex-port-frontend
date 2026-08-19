@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Reportes y Análisis - EX-Prot</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/reportes.css">
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js"
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+
+</head>
+<script src="js/paginacion.js"></script>
+
+
+<body class="bg-light">
+
+
+<nav class="navbar navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <span class="navbar-brand">
+            EX-Prot
+        </span>
+
+        <span class="text-white">
+            Reportes y Análisis
+        </span>
+
+    </div>
+
+</nav>
+
+
+
+<div class="container-fluid mt-4">
+
+
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+        <div>
+
+        <h2>
+            Dashboard General
+        </h2>
+
+        <p class="text-muted">
+            Análisis de producción, calidad,
+            máquinas, mantenimiento y paros.
+        </p>
+
+    </div>
+
+
+
+        <a href="index.html" class="btn btn-outline-secondary flex-shrink-0">&larr; Volver al inicio</a>
+    </div>
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button
+            id="botonReportes"
+            class="btn btn-primary"
+            type="button"
+            aria-controls="contenidoReportes"
+            aria-expanded="false"
+            onclick="alternarReportes()"
+        >
+            Mostrar gráficas e información
+        </button>
+        <button
+            id="botonReporteGeneral"
+            class="btn btn-outline-danger"
+            type="button"
+            onclick="generarReporteGeneralPdf()"
+        >
+            Generar reporte general
+        </button>
+        <span id="estadoReportes" class="text-muted" aria-live="polite">
+            Selecciona el botón para consultar el reporte actualizado.
+        </span>
+    </div>
+
+    <div id="contenidoReportes" class="report-content is-hidden">
+
+    <!-- PREGUNTAS QUE RESPONDE EL SISTEMA -->
+    <section class="questions-panel mb-4" aria-labelledby="tituloPreguntas">
+        <div class="questions-panel__header">
+            <div>
+                <h3 id="tituloPreguntas">Preguntas que responde el sistema</h3>
+                <p class="text-muted mb-0">Selecciona una pregunta para ir directamente a la gráfica o análisis que la responde.</p>
+            </div>
+        </div>
+        <div class="questions-grid">
+            <button type="button" class="question-link" onclick="irAPregunta('graficaEficienciaLinea')"><span>1</span>¿Qué línea de producción es más eficiente?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('graficaMaquinas')"><span>2</span>¿Qué máquinas presentan mayor número de fallas?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('graficaDefectos')"><span>3</span>¿Qué productos presentan mayor cantidad de defectos?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('graficaProductividadOperadores')"><span>4</span>¿Qué operadores tienen mayor productividad?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('graficaParos')"><span>5</span>¿Cuáles son las principales causas de paro?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('graficaFactoresDefectos')"><span>6</span>¿Qué variables se asocian con productos defectuosos?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('prediccion')"><span>7</span>¿Es posible predecir una falla de una máquina?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('agrupamiento')"><span>8</span>¿Hay grupos de máquinas con comportamientos similares?</button>
+            <button type="button" class="question-link" onclick="irAPregunta('tiemposMuertos')"><span>9</span>¿Qué acciones pueden reducir los tiempos muertos?</button>
+        </div>
+        <div id="respuestaPregunta" class="question-answer is-hidden" aria-live="polite"></div>
+    </section>
+
+    <!-- INDICADORES GENERALES -->
+
+    <div class="row mb-4">
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Productos
+                    </h6>
+
+                    <h3 id="productos">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Máquinas
+                    </h6>
+
+                    <h3 id="maquinas">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Producciones
+                    </h6>
+
+                    <h3 id="producciones">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Paros
+                    </h6>
+
+                    <h3
+                        id="paros"
+                        class="text-danger"
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- INDICADORES PRODUCCIÓN -->
+
+    <div class="row mb-4">
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Producción total
+                    </h6>
+
+                    <h3 id="produccionTotal">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Productividad
+                    </h6>
+
+                    <h3 id="productividad">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Tiempo muerto
+                    </h6>
+
+                    <h3
+                        id="tiempoMuerto"
+                        class="text-danger"
+                    >
+                        0 h
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- CALIDAD -->
+
+    <div class="row mb-4">
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>
+                        Productos revisados
+                    </h6>
+
+                    <h3 id="revisados">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>
+                        Productos aprobados
+                    </h6>
+
+                    <h3
+                        id="aprobados"
+                        class="text-success"
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>
+                        Productos defectuosos
+                    </h6>
+
+                    <h3
+                        id="defectuosos"
+                        class="text-danger"
+                    >
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6>
+                        % de defectos
+                    </h6>
+
+                    <h3 id="porcentajeDefectos">
+                        0%
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- GRÁFICAS -->
+
+    <div class="row">
+
+
+        <div class="col-md-6 mb-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+
+                    <strong>
+                        Productos con más defectos
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <canvas
+                        id="graficaDefectos"
+                    ></canvas>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('defectos')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('defectos', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('defectos', 'excel')">Excel</button></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="col-md-6 mb-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+
+                    <strong>
+                        Principales causas de paro
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <canvas
+                        id="graficaParos"
+                    ></canvas>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('causasParo')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('causasParo', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('causasParo', 'excel')">Excel</button></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="col-md-6 mb-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+
+                    <strong>
+                        Máquinas con más fallas
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <canvas
+                        id="graficaMaquinas"
+                    ></canvas>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('fallasMaquinas')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('fallasMaquinas', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('fallasMaquinas', 'excel')">Excel</button></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="col-md-6 mb-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+
+                    <strong>
+                        Mantenimiento
+                    </strong>
+
+                </div>
+
+                <div class="card-body">
+
+                    <canvas
+                        id="graficaMantenimiento"
+                    ></canvas>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('mantenimiento')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('mantenimiento', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('mantenimiento', 'excel')">Excel</button></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ANÁLISIS PARA TOMA DE DECISIONES -->
+
+    <div class="row mb-4">
+
+        <div class="col-12">
+            <h3 class="mb-3">Análisis para toma de decisiones</h3>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><strong>Producción por producto</strong></div>
+                <div class="card-body">
+                    <div class="decision-chart"><canvas id="graficaProduccionProducto"></canvas></div>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('productos')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('productos', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('productos', 'excel')">Excel</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><strong>Consumo de materia prima</strong></div>
+                <div class="card-body">
+                    <div class="decision-chart"><canvas id="graficaConsumoMateriaPrima"></canvas></div>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('materiales')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('materiales', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('materiales', 'excel')">Excel</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><strong>Tiempo muerto por máquina</strong></div>
+                <div class="card-body">
+                    <div class="decision-chart"><canvas id="graficaTiempoMuertoMaquina"></canvas></div>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('maquinas')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('maquinas', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('maquinas', 'excel')">Excel</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><strong>Eficiencia por línea</strong></div>
+                <div class="card-body">
+                    <div class="decision-chart"><canvas id="graficaEficienciaLinea"></canvas></div>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('lineas')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('lineas', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('lineas', 'excel')">Excel</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><strong>Productividad de operadores</strong></div>
+                <div class="card-body">
+                    <div class="decision-chart"><canvas id="graficaProductividadOperadores"></canvas></div>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('operadores')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('operadores', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('operadores', 'excel')">Excel</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm h-100" id="tarjetaFactoresDefectos">
+                <div class="card-header"><strong>Factores asociados a defectos</strong></div>
+                <div class="card-body">
+                    <p class="chart-context">Muestra los registros con mayor porcentaje de defectos. Es una asociación histórica, no una causa comprobada.</p>
+                    <div class="decision-chart"><canvas id="graficaFactoresDefectos"></canvas></div>
+                    <div class="report-actions"><button class="btn btn-outline-secondary btn-sm detail-button" type="button" onclick="mostrarDetalle('factoresDefectos')">Ver a detalle</button><button class="btn btn-outline-danger btn-sm" type="button" onclick="exportarReporte('factoresDefectos', 'pdf')">PDF</button><button class="btn btn-outline-success btn-sm" type="button" onclick="exportarReporte('factoresDefectos', 'excel')">Excel</button></div>
+                </div>
+            </div>
+        </div>
+
+        </div>
+        <a href="index.html" class="btn btn-outline-secondary flex-shrink-0">← Volver al inicio</a>
+    </div>
+
+
+    <!-- ANÁLISIS INTELIGENTE -->
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm analysis-card">
+                <div class="card-header">
+                    <strong>Análisis inteligente de máquinas</strong>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Elige un análisis. Se mostrará solamente el resultado que selecciones.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button id="botonPrediccion" class="btn btn-primary" type="button" onclick="prediccionFallas()">
+                            Ver predicción de fallas
+                        </button>
+                        <button id="botonKmeans" class="btn btn-success" type="button" onclick="agruparMaquinas()">
+                            Ver grupos de máquinas
+                        </button>
+                    </div>
+                    <section id="panelResultadoAnalisis" class="analysis-result is-hidden mt-4" aria-live="polite">
+                        <h5 id="tituloResultadoAnalisis" class="mb-3"></h5>
+                        <div id="resultadoAnalisis" class="analysis-result__content"></div>
+                        <div id="accionesVistaPreviaAnalisis" class="analysis-preview-actions is-hidden mt-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="abrirVistaPreviaAnalisis('prediccion')">Vista previa PDF de predicción</button>
+                            <button type="button" class="btn btn-outline-success btn-sm" onclick="abrirVistaPreviaAnalisis('agrupamiento')">Vista previa PDF de grupos</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPARACIÓN DE TIPOS DE ANÁLISIS -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm comparison-card">
+                <div class="card-header">
+                    <strong>Comparación rápida: ¿cuándo usar cada análisis?</strong>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Usa el análisis supervisado cuando ya conoces el resultado esperado;
+                        usa el no supervisado cuando quieres encontrar patrones nuevos.
+                    </p>
+                    <button
+                        id="botonComparacion"
+                        class="btn btn-outline-secondary btn-sm"
+                        type="button"
+                        aria-controls="detalleComparacion"
+                        aria-expanded="false"
+                        onclick="alternarComparacion()"
+                    >
+                        Ver comparación detallada
+                    </button>
+                    <div id="detalleComparacion" class="comparison-details is-hidden table-responsive mt-3">
+                    <table class="table comparison-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Aspecto</th>
+                                <th scope="col" class="supervised-column">Supervisado</th>
+                                <th scope="col" class="unsupervised-column">No supervisado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row">Datos</th>
+                                <td>Ejemplos con respuesta conocida, como “máquina con falla” o “sin falla”.</td>
+                                <td>Datos sin respuesta previa; el sistema busca cómo se parecen entre sí.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Objetivo</th>
+                                <td>Predecir o clasificar un resultado específico.</td>
+                                <td>Descubrir grupos, comportamientos o patrones ocultos.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Resultado</th>
+                                <td>La precisión se puede medir con datos reales y mejorar con entrenamiento.</td>
+                                <td>Se revisa si los grupos encontrados son útiles y tienen sentido para el proceso.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Preparación</th>
+                                <td>Mayor: se deben revisar y etiquetar los datos antes de entrenar.</td>
+                                <td>Menor al inicio: no requiere etiquetas, pero sí interpretar los grupos.</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Ejemplo en EX-Prot</th>
+                                <td>Estimar la probabilidad de falla de una máquina.</td>
+                                <td>Agrupar máquinas con condiciones de operación similares.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <dialog id="modalDetalleReporte" class="detail-modal" aria-labelledby="tituloDetalleReporte">
+        <div class="detail-modal__header">
+            <div>
+                <p class="detail-modal__eyebrow">Reporte detallado</p>
+                <h3 id="tituloDetalleReporte" class="mb-0"></h3>
+            </div>
+            <button class="btn-close" type="button" aria-label="Cerrar reporte" onclick="cerrarDetalle()"></button>
+        </div>
+        <div id="contenidoDetalleReporte" class="detail-modal__content"></div>
+        <div class="detail-modal__footer">
+            <button class="btn btn-secondary" type="button" onclick="cerrarDetalle()">Cerrar</button>
+        </div>
+    </dialog>
+
+
+</div>
+</div>
+
+
+
+<script>
+
+const API =
+    "http://127.0.0.1:8000/api/reportes/";
+
+const graficas = {};
+const datosAnalisisDecision = {};
+const datosGraficasGenerales = {};
+let reportesVisibles = false;
+let datosReportesCargados = false;
+let datosPrediccionActual = null;
+let datosAgrupamientoActual = null;
+
+const coloresGrafica = [
+    "#e67e22", "#f39c12", "#78d49a", "#5dade2",
+    "#bb8fce", "#ff846e", "#73c6b6", "#f7dc6f"
+];
+
+Chart.defaults.color = "#1f2937";
+Chart.defaults.font.family = "'Montserrat', 'Segoe UI', sans-serif";
+Chart.defaults.borderColor = "#d8dee8";
+Chart.defaults.plugins.legend.labels.color = "#1f2937";
+Chart.defaults.plugins.tooltip.backgroundColor = "#1f2937";
+Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+Chart.defaults.plugins.tooltip.bodyColor = "#ffffff";
+Chart.defaults.plugins.tooltip.borderColor = "rgba(15, 23, 42, 0.2)";
+
+Chart.register({
+    id: "etiquetasPorcentaje",
+    afterDatasetsDraw(chart) {
+        if (!["pie", "doughnut"].includes(chart.config.type)) return;
+
+        const valores = chart.data.datasets[0]?.data || [];
+        const total = valores.reduce((suma, valor) => suma + Number(valor || 0), 0);
+        if (!total) return;
+
+        const { ctx } = chart;
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        // El contorno oscuro conserva la lectura aun sobre las secciones amarillas.
+        ctx.font = "700 14px Montserrat, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        meta.data.forEach((elemento, indice) => {
+            const valor = Number(valores[indice] || 0);
+            if (!valor) return;
+            const porcentaje = (valor / total) * 100;
+            if (porcentaje < 5) return;
+            const etiqueta = `${porcentaje.toFixed(1)}%`;
+            const posicion = elemento.getCenterPoint();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "rgba(255, 255, 255, .9)";
+            ctx.strokeText(etiqueta, posicion.x, posicion.y);
+        ctx.fillStyle = "#1f2937";
+            ctx.fillText(etiqueta, posicion.x, posicion.y);
+        });
+        ctx.restore();
+    }
+});
+
+function formatoNumero(valor, decimales = 0) {
+    return Number(valor || 0).toLocaleString("es-MX", {
+        minimumFractionDigits: decimales,
+        maximumFractionDigits: decimales
+    });
+}
+
+function crearGrafica(id, configuracion) {
+    const lienzo = typeof id === "string" ? document.getElementById(id) : id;
+    const clave = typeof id === "string" ? id : lienzo.id;
+    // Chart.getChart evita reutilizar un canvas si el registro local se pierde.
+    const graficaAnterior = graficas[clave] || Chart.getChart(lienzo);
+    if (graficaAnterior) graficaAnterior.destroy();
+    graficas[clave] = new Chart(lienzo, configuracion);
+}
+
+async function irAPregunta(destino) {
+    const respuesta = document.getElementById("respuestaPregunta");
+    const contenido = document.getElementById("contenidoReportes");
+    if (contenido.classList.contains("is-hidden")) {
+        await alternarReportes();
+    }
+
+    try {
+        await cargarDatosReporteSiFaltan();
+    } catch (error) {
+        respuesta.innerHTML = "<strong>No fue posible cargar la información.</strong> Verifica la conexión con el servidor e inténtalo nuevamente.";
+        respuesta.classList.remove("is-hidden");
+        respuesta.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+    }
+
+    const destinos = {
+        graficaEficienciaLinea: { elemento: "graficaEficienciaLinea", titulo: "Línea más eficiente", respuesta: () => respuestaGrafica("lineas", "La línea con mayor productividad es") },
+        graficaMaquinas: { elemento: "graficaMaquinas", titulo: "Máquinas con más fallas", respuesta: () => respuestaGrafica("fallasMaquinas", "La máquina con mayor número de fallas es") },
+        graficaDefectos: { elemento: "graficaDefectos", titulo: "Productos con más defectos", respuesta: () => respuestaGrafica("defectos", "El producto con más defectos registrados es") },
+        graficaProductividadOperadores: { elemento: "graficaProductividadOperadores", titulo: "Productividad de operadores", respuesta: () => respuestaGrafica("operadores", "El operador con mayor productividad es") },
+        graficaParos: { elemento: "graficaParos", titulo: "Causas principales de paro", respuesta: () => respuestaGrafica("causasParo", "La causa que concentra más tiempo detenido es") },
+        graficaFactoresDefectos: { elemento: "graficaFactoresDefectos", titulo: "Factores asociados a defectos", respuesta: () => respuestaGrafica("factoresDefectos", "La asociación histórica más alta corresponde a") },
+        tiemposMuertos: { elemento: "graficaTiempoMuertoMaquina", titulo: "Reducción de tiempos muertos", respuesta: () => respuestaGrafica("maquinas", "El equipo que conviene priorizar para reducir tiempos muertos es") }
+    };
+
+    let configuracion = destinos[destino];
+    let elemento;
+    let textoRespuesta;
+    if (destino === "prediccion") {
+        const datos = await prediccionFallas();
+        elemento = document.getElementById("panelResultadoAnalisis");
+        configuracion = { titulo: "Predicción de fallas" };
+        const principal = datos?.predicciones?.slice().sort((a, b) => Number(b.probabilidad_falla) - Number(a.probabilidad_falla))[0];
+        textoRespuesta = principal
+            ? `Sí, el sistema estima el riesgo histórico de cada máquina. La mayor atención corresponde a ${textoSeguro(principal.maquina)}, con ${(Number(principal.probabilidad_falla) * 100).toFixed(1)}% de riesgo estimado. Es una señal preventiva, no una certeza.`
+            : "No hay suficientes datos para realizar una predicción confiable en este momento.";
+    } else if (destino === "agrupamiento") {
+        const datos = await agruparMaquinas();
+        elemento = document.getElementById("panelResultadoAnalisis");
+        configuracion = { titulo: "Grupos de máquinas" };
+        const cantidad = datos?.resultado ? new Set(datos.resultado.map(item => item.grupo)).size : 0;
+        textoRespuesta = cantidad ? `Sí. El análisis identificó ${cantidad} perfil(es) de máquinas con condiciones de operación similares. Compara el mantenimiento dentro de cada perfil.` : "No hay suficientes datos para formar grupos de máquinas.";
+    } else {
+        elemento = document.getElementById(configuracion.elemento);
+        textoRespuesta = configuracion.respuesta();
+    }
+
+    respuesta.innerHTML = `<strong>${configuracion.titulo}:</strong> ${textoRespuesta}`;
+    respuesta.classList.remove("is-hidden");
+    const tarjeta = elemento?.closest(".card");
+    if (tarjeta) {
+        mostrarRespuestaEnTarjeta(tarjeta, configuracion.titulo, textoRespuesta);
+        tarjeta.setAttribute("tabindex", "-1");
+        tarjeta.scrollIntoView({ behavior: "smooth", block: "center" });
+        tarjeta.focus({ preventScroll: true });
+        tarjeta.classList.add("question-target");
+        setTimeout(() => tarjeta.classList.remove("question-target"), 1600);
+    }
+}
+
+function mostrarRespuestaEnTarjeta(tarjeta, titulo, respuesta) {
+    let panel = tarjeta.querySelector(".question-answer-inline");
+    if (!panel) {
+        panel = document.createElement("div");
+        panel.className = "question-answer-inline";
+        const cuerpo = tarjeta.querySelector(".card-body") || tarjeta;
+        const acciones = cuerpo.querySelector(".report-actions");
+        if (acciones) cuerpo.insertBefore(panel, acciones);
+        else cuerpo.appendChild(panel);
+    }
+    panel.innerHTML = `<strong>${titulo}</strong><p class="mb-0 mt-1">${respuesta}</p>`;
+}
+
+function respuestaGrafica(tipo, prefijo) {
+    const resultado = obtenerReporteExportable(tipo);
+    if (!resultado || !resultado.datos.length) return "no hay registros disponibles para responder esta pregunta.";
+    const { datos, reporte } = resultado;
+    const lider = reporte.lider;
+    return `${prefijo} <strong>${textoSeguro(reporte.nombre(lider))}</strong>, con <strong>${formatoNumero(reporte.valor(lider), 2)} ${reporte.unidad}</strong>. Usa la gráfica para comparar el resto de los registros y orientar la decisión.`;
+}
+
+function alternarComparacion() {
+    const detalle = document.getElementById("detalleComparacion");
+    const boton = document.getElementById("botonComparacion");
+    const estaVisible = !detalle.classList.contains("is-hidden");
+
+    detalle.classList.toggle("is-hidden", estaVisible);
+    boton.textContent = estaVisible
+        ? "Ver comparación detallada"
+        : "Ocultar comparación detallada";
+    boton.setAttribute("aria-expanded", String(!estaVisible));
+}
+
+function opcionesCirculares(unidad) {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: "bottom",
+                labels: {
+                    color: "#1f2937",
+                    boxWidth: 12,
+                    padding: 12,
+                    font: { size: 12, weight: "600" },
+                    generateLabels(chart) {
+                        const valores = chart.data.datasets[0].data;
+                        const total = valores.reduce((suma, valor) => suma + Number(valor || 0), 0);
+                        return chart.data.labels.map((etiqueta, indice) => {
+                            const valor = Number(valores[indice] || 0);
+                            const porcentaje = total ? (valor / total) * 100 : 0;
+                            return {
+                                text: `${etiqueta}: ${formatoNumero(valor, 2)} ${unidad} (${porcentaje.toFixed(1)}%)`,
+                                fillStyle: chart.data.datasets[0].backgroundColor[indice],
+                                hidden: !chart.getDataVisibility(indice),
+                                index: indice
+                            };
+                        });
+                    }
+                }
+            },
+            tooltip: {
+                callbacks: {
+                    label(contexto) {
+                        const valores = contexto.dataset.data;
+                        const total = valores.reduce((suma, valor) => suma + Number(valor || 0), 0);
+                        const valor = Number(contexto.raw || 0);
+                        const porcentaje = total ? (valor / total) * 100 : 0;
+                        return `${contexto.label}: ${formatoNumero(valor, 2)} ${unidad} (${porcentaje.toFixed(1)}%)`;
+                    }
+                }
+            }
+        }
+    };
+}
+
+
+
+// ==========================================
+// DASHBOARD
+// ==========================================
+
+async function cargarDashboard() {
+
+    const respuesta =
+        await fetch(
+            API + "dashboard/"
+        );
+
+    const datos =
+        await respuesta.json();
+
+
+    document.getElementById(
+        "productos"
+    ).textContent =
+        datos.productos;
+
+
+    document.getElementById(
+        "maquinas"
+    ).textContent =
+        datos.maquinas;
+
+
+    document.getElementById(
+        "producciones"
+    ).textContent =
+        datos.producciones;
+
+
+    document.getElementById(
+        "paros"
+    ).textContent =
+        datos.paros;
+
+}
+
+
+
+// ==========================================
+// PRODUCCIÓN
+// ==========================================
+
+async function cargarProduccion() {
+
+    const respuesta =
+        await fetch(
+            API + "produccion/"
+        );
+
+    const datos =
+        await respuesta.json();
+
+
+    document.getElementById(
+        "produccionTotal"
+    ).textContent =
+        datos.cantidad_producida;
+
+
+    document.getElementById(
+        "productividad"
+    ).textContent =
+        datos.productividad;
+
+}
+
+
+
+// ==========================================
+// CALIDAD
+// ==========================================
+
+async function cargarCalidad() {
+
+    const respuesta =
+        await fetch(
+            API + "calidad/"
+        );
+
+    const datos =
+        await respuesta.json();
+
+
+    document.getElementById(
+        "revisados"
+    ).textContent =
+        datos.cantidad_revisada;
+
+
+    document.getElementById(
+        "aprobados"
+    ).textContent =
+        datos.cantidad_aprobada;
+
+
+    document.getElementById(
+        "defectuosos"
+    ).textContent =
+        datos.cantidad_defectuosa;
+
+
+    document.getElementById(
+        "porcentajeDefectos"
+    ).textContent =
+        datos.porcentaje_defectos
+        + "%";
+
+}
+
+
+
+// ==========================================
+// PAROS
+// ==========================================
+
+async function cargarParos() {
+
+    const respuesta =
+        await fetch(
+            API + "paros/"
+        );
+
+    const datos =
+        await respuesta.json();
+
+
+    document.getElementById(
+        "tiempoMuerto"
+    ).textContent =
+        datos.tiempo_muerto_horas
+        + " h";
+
+}
+
+
+
+// ==========================================
+// PRODUCTOS DEFECTUOSOS
+// ==========================================
+
+async function cargarDefectos() {
+    const respuesta = await fetch(API + "productos-defectos/");
+    const datos = await respuesta.json();
+    datosGraficasGenerales.defectos = datos;
+
+    crearGrafica("graficaDefectos", {
+            type: "bar",
+            data: {
+                labels: datos.map(x => x.producto),
+                datasets: [{
+                    label: "Defectos registrados",
+                    data: datos.map(x => x.defectos),
+                    backgroundColor: "#e67e22",
+                    borderColor: "#d96d12",
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { color: "#1f2937", font: { size: 10, weight: "bold" } },
+                        grid: { color: "#e9eef5" }
+                    },
+                    y: {
+                        ticks: { color: "#1f2937", font: { size: 10 } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: "#1f2937", font: { size: 11, weight: "bold" }, padding: 15 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ": " + context.raw + " defectos";
+                            }
+                        }
+                    }
+                }
+            }
+    });
+
+}
+
+
+
+// ==========================================
+// CAUSAS DE PARO
+// ==========================================
+
+async function cargarCausas() {
+
+    const respuesta =
+        await fetch(
+            API + "causas-paro/"
+        );
+
+    const datos =
+        await respuesta.json();
+
+    datosGraficasGenerales.causasParo = datos;
+
+    crearGrafica(
+
+        "graficaParos",
+
+        {
+            type: "pie",
+            data: {
+                labels: datos.map(x => x.causa),
+                datasets: [{
+                    data: datos.map(x => x.minutos),
+                    backgroundColor: coloresGrafica,
+                    borderColor: "#1e2022",
+                    borderWidth: 2
+                }]
+            },
+            options: opcionesCirculares("min")
+        }
+
+    );
+
+}
+
+
+
+// ==========================================
+// MÁQUINAS
+// ==========================================
+
+async function cargarMaquinas() {
+    const respuesta = await fetch(API + "maquinas-fallas/");
+    const datos = await respuesta.json();
+    datosGraficasGenerales.fallasMaquinas = datos;
+
+    crearGrafica("graficaMaquinas", {
+            type: "bar",
+            data: {
+                labels: datos.map(x => x.maquina),
+                datasets: [{
+                    label: "Fallas registradas",
+                    data: datos.map(x => x.fallas),
+                    backgroundColor: "#ff846e",
+                    borderColor: "#ff6b50",
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: { color: "#1f2937", font: { size: 10, weight: "bold" } },
+                        grid: { color: "#e9eef5" }
+                    },
+                    y: {
+                        ticks: { color: "#1f2937", font: { size: 10 } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: "#1f2937", font: { size: 11, weight: "bold" }, padding: 15 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ": " + context.raw + " fallas";
+                            }
+                        }
+                    }
+                }
+            }
+    });
+
+}
+
+
+
+// ==========================================
+// MANTENIMIENTO
+// ==========================================
+
+async function cargarMantenimiento() {
+
+    const respuesta =
+        await fetch(
+            API + "mantenimiento/"
+        );
+
+    const datos =
+        await respuesta.json();
+
+    datosGraficasGenerales.mantenimiento = [
+        { tipo: "Preventivo", cantidad: Number(datos.preventivos || 0) },
+        { tipo: "Correctivo", cantidad: Number(datos.correctivos || 0) }
+    ];
+
+    crearGrafica(
+
+        "graficaMantenimiento",
+
+        {
+            type: "doughnut",
+            data: {
+                labels: ["Preventivo", "Correctivo"],
+                datasets: [{
+                    data: [datos.preventivos, datos.correctivos],
+                    backgroundColor: ["#78d49a", "#ff846e"],
+                    borderColor: "#1e2022",
+                    borderWidth: 2
+                }]
+            },
+            options: opcionesCirculares("servicios")
+        }
+
+    );
+
+}
+
+
+
+function opcionesBarrasDecision(unidad) {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: "y",
+        scales: {
+            x: { beginAtZero: true, ticks: { color: "#1f2937" }, grid: { color: "#d8dee8" } },
+            y: { ticks: { color: "#1f2937" }, grid: { display: false } }
+        },
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label(contexto) {
+                        return `${contexto.dataset.label}: ${formatoNumero(contexto.raw, 2)} ${unidad}`;
+                    }
+                }
+            }
+        }
+    };
+}
+
+function crearGraficaBarrasDecision(id, etiquetas, valores, etiqueta, unidad, color) {
+    crearGrafica(id, {
+        type: "bar",
+        data: {
+            labels: etiquetas,
+            datasets: [{
+                label: etiqueta,
+                data: valores,
+                backgroundColor: color,
+                borderRadius: 5,
+                maxBarThickness: 34
+            }]
+        },
+        options: opcionesBarrasDecision(unidad)
+    });
+}
+
+function textoSeguro(valor) {
+    const contenedor = document.createElement("div");
+    contenedor.textContent = String(valor ?? "Sin dato");
+    return contenedor.innerHTML;
+}
+
+function crearTablaDetalle(encabezados, filas) {
+    return `<div class="table-responsive"><table class="table detail-table"><thead><tr>${encabezados.map(x => `<th>${textoSeguro(x)}</th>`).join("")}</tr></thead><tbody>${filas.map(fila => `<tr>${fila.map(celda => `<td>${textoSeguro(celda)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function generarAnalisisReporte(tipo, reporte, datos, participacion) {
+    const promedio = datos.length ? reporte.total / datos.length : 0;
+    const variacion = datos.length > 1
+        ? Math.max(...datos.map(reporte.valor)) - Math.min(...datos.map(reporte.valor))
+        : 0;
+    const mensajes = {
+        productos: ["La producción está concentrada en los productos destacados.", "Usa esta tendencia para planear capacidad, inventario y requerimientos de materiales."],
+        materiales: ["El material líder concentra una parte importante del costo de insumos.", "Si se mantiene este patrón, prioriza su abastecimiento y revisa oportunidades de reducir merma."],
+        maquinas: ["El tiempo muerto identifica el equipo que merece atención primero.", "Si la frecuencia y duración se mantienen, programa mantenimiento preventivo antes del siguiente ciclo de producción."],
+        lineas: ["La productividad se calcula con el tiempo efectivo de cada línea.", "Compara líneas con menor resultado y revisa paros, carga de trabajo y disponibilidad de equipo."],
+        operadores: ["La productividad permite detectar prácticas de trabajo que se pueden replicar.", "Da seguimiento a la tendencia por turno y valida calidad antes de usarla como referencia de desempeño."],
+        defectos: ["Los defectos se concentran en los productos con mayor incidencia.", "Si el patrón continúa, revisa parámetros de proceso e inspección antes de incrementar el volumen."],
+        causasParo: ["La causa principal representa la mayor oportunidad de reducir tiempo detenido.", "Si se repite en los próximos registros, prioriza una acción correctiva sobre esta causa y mide su impacto."],
+        fallasMaquinas: ["La máquina con más fallas es el principal foco de riesgo operativo.", "Si la frecuencia histórica se mantiene, conviene planear refacciones y una revisión preventiva."],
+        mantenimiento: ["La distribución permite evaluar el balance entre mantenimiento preventivo y correctivo.", "Un aumento sostenido del correctivo es una señal para reforzar el plan preventivo y revisar causas raíz."]
+    };
+    const [interpretacion, recomendacion] = mensajes[tipo] || ["Este reporte resume el comportamiento registrado.", "Continúa registrando datos para mejorar la precisión del análisis."];
+    return {
+        interpretacion,
+        recomendacion,
+        promedio,
+        variacion,
+        pronostico: `Con ${datos.length} registros disponibles, el promedio histórico es ${formatoNumero(promedio, 2)} ${reporte.unidad}. Si el comportamiento se mantiene, el siguiente periodo podría mantenerse cerca de ese promedio; la variación observada es de ${formatoNumero(variacion, 2)}.`
+    };
+}
+
+function obtenerValorTexto(item, claves, valorDefecto = "—") {
+    if (!item) return valorDefecto;
+    for (const clave of claves) {
+        const valor = item[clave];
+        if (valor !== undefined && valor !== null && valor !== "") return valor;
+    }
+    return valorDefecto;
+}
+
+function obtenerValorNumero(item, claves, valorDefecto = 0) {
+    if (!item) return Number(valorDefecto || 0);
+    for (const clave of claves) {
+        const valor = item[clave];
+        if (valor !== undefined && valor !== null && valor !== "") {
+            const numero = Number(valor);
+            if (!Number.isNaN(numero)) return numero;
+        }
+    }
+    return Number(valorDefecto || 0);
+}
+
+function obtenerReporteExportable(tipo) {
+    const datos = datosAnalisisDecision[tipo] || datosGraficasGenerales[tipo] || [];
+    const configuraciones = {
+        productos: {
+            titulo: "Producción por producto",
+            unidad: "unidades producidas",
+            nombre: x => obtenerValorTexto(x, ["producto", "nombre", "producto_nombre"], "Sin producto"),
+            valor: x => obtenerValorNumero(x, ["cantidad_producida", "cantidad", "produccion"], 0),
+            columnas: ["Producto", "Unidades", "Tiempo (min)", "Productividad (unid./min)"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, ["producto", "nombre", "producto_nombre"], "Sin producto"),
+                formatoNumero(obtenerValorNumero(x, ["cantidad_producida", "cantidad", "produccion"], 0)),
+                formatoNumero(obtenerValorNumero(x, ["duracion_minutos", "tiempo_produccion_minutos", "tiempo_minutos"], 0), 2),
+                formatoNumero(obtenerValorNumero(x, ["duracion_minutos", "tiempo_produccion_minutos", "tiempo_minutos"], 0) ? obtenerValorNumero(x, ["cantidad_producida", "cantidad", "produccion"], 0) / obtenerValorNumero(x, ["duracion_minutos", "tiempo_produccion_minutos", "tiempo_minutos"], 0) : 0, 2)
+            ])
+        },
+        materiales: {
+            titulo: "Consumo de materia prima",
+            unidad: "costo consumido",
+            nombre: x => obtenerValorTexto(x, ["materia_prima", "nombre", "material"], "Sin material"),
+            valor: x => obtenerValorNumero(x, ["costo_consumido", "costo"], 0),
+            columnas: ["Material", "Cantidad", "Unidad", "Costo consumido", "Productos relacionados"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, ["materia_prima", "nombre", "material"], "Sin material"),
+                formatoNumero(obtenerValorNumero(x, ["cantidad_consumida", "cantidad"], 0), 2),
+                obtenerValorTexto(x, ["unidad", "unidad_medida"], "—"),
+                `$${formatoNumero(obtenerValorNumero(x, ["costo_consumido", "costo"], 0), 2)}`,
+                obtenerValorTexto(x, ["productos", "producto", "tipos_producto"], "Sin producto")
+            ])
+        },
+        maquinas: {
+            titulo: "Tiempo muerto por máquina",
+            unidad: "minutos de tiempo muerto",
+            nombre: x => obtenerValorTexto(x, ["maquina", "nombre", "maquina_nombre"], "Sin máquina"),
+            valor: x => obtenerValorNumero(x, ["tiempo_muerto_minutos", "minutos"], 0),
+            columnas: ["Máquina", "Paros", "Tiempo muerto (min)", "Promedio por paro (min)"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, ["maquina", "nombre", "maquina_nombre"], "Sin máquina"),
+                formatoNumero(obtenerValorNumero(x, ["paros", "cantidad"], 0)),
+                formatoNumero(obtenerValorNumero(x, ["tiempo_muerto_minutos", "minutos"], 0), 2),
+                formatoNumero(obtenerValorNumero(x, ["paros", "cantidad"], 0) ? obtenerValorNumero(x, ["tiempo_muerto_minutos", "minutos"], 0) / obtenerValorNumero(x, ["paros", "cantidad"], 0) : 0, 2)
+            ])
+        },
+        lineas: {
+            titulo: "Eficiencia por línea",
+            unidad: "unidades producidas",
+            nombre: x => obtenerValorTexto(x, ["linea", "linea_produccion", "nombre"], "Sin línea"),
+            valor: x => obtenerValorNumero(x, ["productividad", "produccion", "cantidad_producida"], 0),
+            columnas: ["Línea", "Producción", "Productividad", "Tiempo efectivo (min)", "Tiempo muerto (min)"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, ["linea", "linea_produccion", "nombre"], "Sin línea"),
+                formatoNumero(obtenerValorNumero(x, ["produccion", "cantidad_producida"], 0)),
+                `${formatoNumero(obtenerValorNumero(x, ["productividad"], 0), 2)} unid./min`,
+                formatoNumero(obtenerValorNumero(x, ["tiempo_efectivo_minutos", "tiempo_produccion_minutos"], 0), 2),
+                formatoNumero(obtenerValorNumero(x, ["tiempo_muerto_minutos", "tiempo_muerto"], 0), 2)
+            ])
+        },
+        operadores: {
+            titulo: "Productividad de operadores",
+            unidad: "unid./min",
+            nombre: x => obtenerValorTexto(x, ["nombre", "operador", "empleado"], "Sin operador"),
+            valor: x => obtenerValorNumero(x, ["productividad", "produccion"], 0),
+            columnas: ["Operador", "Turno", "Línea", "Producción", "Productividad", "Defectos"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, ["nombre", "operador", "empleado"], "Sin operador"),
+                obtenerValorTexto(x, ["turno"], "—"),
+                obtenerValorTexto(x, ["linea_produccion", "linea"], "—"),
+                formatoNumero(obtenerValorNumero(x, ["produccion", "cantidad_producida"], 0)),
+                `${formatoNumero(obtenerValorNumero(x, ["productividad"], 0), 2)} unid./min`,
+                formatoNumero(obtenerValorNumero(x, ["defectos", "cantidad_defectuosa"], 0))
+            ])
+        },
+        factoresDefectos: {
+            titulo: "Factores asociados a defectos",
+            unidad: "% de defectos",
+            nombre: x => `${obtenerValorTexto(x, ["variable"], "Sin variable")}: ${obtenerValorTexto(x, ["valor"], "Sin valor")}`,
+            valor: x => obtenerValorNumero(x, ["porcentaje_defectos", "defectos"], 0),
+            columnas: ["Variable", "Valor", "% de defectos"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, ["variable"], "Sin variable"),
+                obtenerValorTexto(x, ["valor"], "Sin valor"),
+                `${formatoNumero(obtenerValorNumero(x, ["porcentaje_defectos"], 0), 2)}%`
+            ])
+        }
+    };
+    const generales = {
+        defectos: ["Productos con más defectos", "defectos registrados", ["producto", "nombre"], ["defectos", "cantidad_defectuosa"], ["Producto", "Defectos"]],
+        causasParo: ["Principales causas de paro", "minutos de paro", ["causa", "nombre"], ["minutos", "duracion_minutos"], ["Causa", "Tiempo detenido (min)"]],
+        fallasMaquinas: ["Máquinas con más fallas", "fallas registradas", ["maquina", "nombre", "maquina_nombre"], ["fallas", "cantidad"], ["Máquina", "Fallas"]],
+        mantenimiento: ["Mantenimiento", "servicios realizados", ["tipo", "tipo_mantenimiento", "nombre"], ["cantidad", "servicios", "correctivos", "preventivos"], ["Tipo de mantenimiento", "Servicios"]]
+    };
+    if (generales[tipo]) {
+        const [titulo, unidad, clavesNombre, clavesValor, columnas] = generales[tipo];
+        configuraciones[tipo] = {
+            titulo,
+            unidad,
+            nombre: x => obtenerValorTexto(x, clavesNombre, "Sin dato"),
+            valor: x => obtenerValorNumero(x, clavesValor, 0),
+            columnas: [...columnas, "Participación"],
+            filas: datos.map(x => [
+                obtenerValorTexto(x, clavesNombre, "Sin dato"),
+                formatoNumero(obtenerValorNumero(x, clavesValor, 0), 2),
+                ""
+            ])
+        };
+    }
+    const reporte = configuraciones[tipo];
+    if (!reporte || !datos.length) return null;
+    reporte.total = datos.reduce((suma, item) => suma + reporte.valor(item), 0);
+    reporte.lider = [...datos].sort((a, b) => reporte.valor(b) - reporte.valor(a))[0];
+    if (generales[tipo]) {
+        reporte.filas.forEach((fila, indice) => {
+            fila[fila.length - 1] = `${formatoNumero(reporte.total ? (reporte.valor(datos[indice]) / reporte.total) * 100 : 0, 1)}%`;
+        });
+    }
+    return { datos, reporte };
+}
+
+function nombreArchivoReporte(titulo, extension) {
+    const fecha = new Date().toISOString().slice(0, 10);
+    return `${titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "-").replace(/(^-|-$)/g, "").toLowerCase()}-${fecha}.${extension}`;
+}
+
+function crearLienzoExportable(lienzo) {
+    if (!lienzo || !lienzo.width || !lienzo.height) return null;
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = lienzo.width;
+    exportCanvas.height = lienzo.height;
+    const contexto = exportCanvas.getContext("2d");
+    contexto.fillStyle = "#ffffff";
+    contexto.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    contexto.drawImage(lienzo, 0, 0, exportCanvas.width, exportCanvas.height);
+    return exportCanvas;
+}
+
+async function cargarDatosReporteSiFaltan() {
+    if (datosReportesCargados) return;
+
+    const contenido = document.getElementById("contenidoReportes");
+    const boton = document.getElementById("botonReportes");
+    const estado = document.getElementById("estadoReportes");
+
+    if (boton) {
+        boton.disabled = true;
+        boton.textContent = "Cargando datos del reporte…";
+    }
+    if (estado) {
+        estado.textContent = "Preparando datos para exportación…";
+    }
+    if (contenido) {
+        contenido.classList.remove("is-hidden");
+    }
+
+    try {
+        await Promise.all([
+            cargarDashboard(), cargarProduccion(), cargarCalidad(), cargarParos(),
+            cargarDefectos(), cargarCausas(), cargarMaquinas(), cargarMantenimiento(),
+            cargarAnalisisDecision()
+        ]);
+        datosReportesCargados = true;
+        reportesVisibles = true;
+        if (estado) {
+            estado.textContent = "Reporte listo para exportar.";
+        }
+    } catch (error) {
+        console.error("No se pudo preparar el reporte para exportar:", error);
+        throw error;
+    } finally {
+        if (boton) {
+            boton.disabled = false;
+            boton.textContent = "Ocultar gráficas e información";
+        }
+    }
+}
+
+async function generarVistaPreviaExportacion(tipo, formato) {
+    try {
+        await cargarDatosReporteSiFaltan();
+    } catch (error) {
+        alert("No fue posible cargar los datos del reporte para exportar.");
+        return;
+    }
+
+    const resultado = obtenerReporteExportable(tipo);
+    if (!resultado) {
+        alert("Aún no hay datos para exportar. Primero muestra y carga el reporte.");
+        return;
+    }
+
+    const { datos, reporte } = resultado;
+    const participacion = reporte.total ? (reporte.valor(reporte.lider) / reporte.total) * 100 : 0;
+    const analisis = generarAnalisisReporte(tipo, reporte, datos, participacion);
+    const modal = document.getElementById("modalDetalleReporte");
+    const titulo = document.getElementById("tituloDetalleReporte");
+    const contenido = document.getElementById("contenidoDetalleReporte");
+    const footer = modal.querySelector(".detail-modal__footer");
+
+    titulo.textContent = `Vista previa - ${reporte.titulo}`;
+    contenido.innerHTML = `
+        <div class="export-preview">
+            <div class="export-preview__brand">
+                <div>
+                    <span>EX-Prot</span>
+                    <strong>Reporte detallado</strong>
+                </div>
+                <small>${new Date().toLocaleString("es-MX")}</small>
+            </div>
+            <div class="export-preview__summary">
+                <div>
+                    <span>Total analizado</span>
+                    <strong>${formatoNumero(reporte.total, 2)} ${reporte.unidad}</strong>
+                </div>
+                <div>
+                    <span>Registros</span>
+                    <strong>${formatoNumero(datos.length)}</strong>
+                </div>
+                <div>
+                    <span>Indicador destacado</span>
+                    <strong>${textoSeguro(reporte.nombre(reporte.lider))}</strong>
+                </div>
+            </div>
+            <div class="export-preview__insight">
+                <h4>Hallazgo principal</h4>
+                <p><strong>${textoSeguro(reporte.nombre(reporte.lider))}</strong> tiene el valor más alto con <strong>${formatoNumero(reporte.valor(reporte.lider), 2)}</strong> y representa <strong>${formatoNumero(participacion, 1)}%</strong> del total.</p>
+            </div>
+            <div class="export-preview__analysis">
+                <h4>Interpretación</h4>
+                <p>${textoSeguro(analisis.interpretacion)}</p>
+                <p><strong>Lectura histórica:</strong> ${textoSeguro(analisis.pronostico)}</p>
+                <p><strong>Acción sugerida:</strong> ${textoSeguro(analisis.recomendacion)}</p>
+            </div>
+            <div class="export-preview__table-wrap">
+                <h4>Desglose completo</h4>
+                <div class="table-responsive">
+                    <table class="table export-preview__table">
+                        <thead>
+                            <tr>${reporte.columnas.map(columna => `<th>${textoSeguro(columna)}</th>`).join("")}</tr>
+                        </thead>
+                        <tbody>
+                            ${reporte.filas.map(fila => `<tr>${fila.map(celda => `<td>${textoSeguro(celda)}</td>`).join("")}</tr>`).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+
+    footer.innerHTML = `
+        <button class="btn btn-secondary" type="button" onclick="cerrarDetalle()">Cerrar</button>
+        <div class="d-flex gap-2">
+            <button class="btn btn-success" type="button" onclick="descargarReporte('${tipo}', 'excel')">Exportar Excel</button>
+            <button class="btn btn-danger" type="button" onclick="descargarReporte('${tipo}', 'pdf')">Exportar PDF</button>
+        </div>
+    `;
+
+    modal.showModal();
+}
+
+function exportarExcel(reporte, analisis) {
+    if (!window.XLSX) throw new Error("La biblioteca de Excel no está disponible.");
+
+    const colorPrincipal = "1F2937";
+    const colorAcento = "D96D12";
+    const colorSuave = "F8FAFC";
+    const colorBorde = "D8DEE8";
+    const colorGrisClaro = "E9EEF5";
+    const borde = { style: "thin", color: { rgb: colorBorde } };
+
+    const estiloTitulo = {
+        font: { name: "Montserrat", sz: 18, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: colorPrincipal } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "center", vertical: "center" }
+    };
+    const estiloSubtitulo = {
+        font: { name: "Montserrat", sz: 11, bold: true, color: { rgb: "64748B" } },
+        fill: { fgColor: { rgb: "E9EEF5" } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "center" }
+    };
+    const estiloSeccion = {
+        font: { name: "Montserrat", sz: 11, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: colorAcento } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "center" }
+    };
+    const estiloEtiqueta = {
+        font: { name: "Montserrat", sz: 9, bold: true, color: { rgb: "1F2937" } },
+        fill: { fgColor: { rgb: colorGrisClaro } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "center" }
+    };
+    const estiloValor = {
+        font: { name: "Montserrat", sz: 10, bold: true, color: { rgb: colorPrincipal } },
+        fill: { fgColor: { rgb: "FFFFFF" } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "center", wrapText: false }
+    };
+    const estiloTexto = {
+        font: { name: "Arial", sz: 9, color: { rgb: "1F2937" } },
+        fill: { fgColor: { rgb: "FFFFFF" } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "top", wrapText: true }
+    };
+    const estiloCabeceraTabla = {
+        font: { name: "Montserrat", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: colorPrincipal } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true }
+    };
+    const estiloFilaDatos = {
+        font: { name: "Arial", sz: 9, color: { rgb: "1F2937" } },
+        fill: { fgColor: { rgb: "FFFFFF" } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "center", wrapText: false }
+    };
+    const estiloFilaAlterna = {
+        font: { name: "Arial", sz: 9, color: { rgb: "1F2937" } },
+        fill: { fgColor: { rgb: colorSuave } },
+        border: { top: borde, bottom: borde, left: borde, right: borde },
+        alignment: { horizontal: "left", vertical: "center", wrapText: false }
+    };
+
+    const aplicarEstilo = (hoja, referencia, estilo) => {
+        const rango = XLSX.utils.decode_range(referencia);
+        for (let fila = rango.s.r; fila <= rango.e.r; fila++) {
+            for (let columna = rango.s.c; columna <= rango.e.c; columna++) {
+                const celda = XLSX.utils.encode_cell({ r: fila, c: columna });
+                if (hoja[celda]) hoja[celda].s = estilo;
+            }
+        }
+    };
+
+    const aplicarAlturaFila = (hoja, filaInicio, filaFin, altura) => {
+        if (!hoja["!rows"]) hoja["!rows"] = [];
+        for (let i = filaInicio; i <= filaFin; i++) {
+            hoja["!rows"][i] = { hpt: altura };
+        }
+    };
+
+    const filasDesglose = reporte.filas.map(fila =>
+        reporte.columnas.map((_, indice) => fila[indice] ?? "—")
+    );
+    const ultimaColumnaTabla = XLSX.utils.encode_col(reporte.columnas.length - 1);
+    const filaFinalTabla = 14 + filasDesglose.length;
+
+    const resumen = [
+        ["EX-Prot | Reporte detallado", "", "", "", "", ""],
+        [reporte.titulo, "", "", "", "", ""],
+        [`Generado: ${new Date().toLocaleString("es-MX")}`, "", "", "", "", ""],
+        [],
+        ["Indicador destacado", reporte.nombre(reporte.lider), "Valor máximo", `${formatoNumero(reporte.valor(reporte.lider), 2)} ${reporte.unidad}`, "Registros", reporte.filas.length],
+        ["Total analizado", `${formatoNumero(reporte.total, 2)} ${reporte.unidad}`, "Participación líder", `${formatoNumero(reporte.total ? (reporte.valor(reporte.lider) / reporte.total) * 100 : 0, 1)}%`, "", ""],
+        [],
+        ["Hallazgo principal", `${reporte.nombre(reporte.lider)} tiene el valor más alto con ${formatoNumero(reporte.valor(reporte.lider), 2)}.`],
+        ["Interpretación", analisis.interpretacion],
+        ["Lectura histórica", analisis.pronostico],
+        ["Acción sugerida", analisis.recomendacion],
+        [],
+        ["Desglose completo"],
+        reporte.columnas,
+        ...filasDesglose
+    ];
+
+    const hojaResumen = XLSX.utils.aoa_to_sheet(resumen);
+    
+    // Configuración de anchos de columna adaptativos
+    const anchos = [];
+    for (let i = 0; i < reporte.columnas.length; i++) {
+        anchos.push({ wch: 20 });
+    }
+    hojaResumen["!cols"] = anchos;
+
+    // Merges para títulos y secciones
+    hojaResumen["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(5, reporte.columnas.length - 1) } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: Math.max(5, reporte.columnas.length - 1) } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: Math.max(5, reporte.columnas.length - 1) } },
+        { s: { r: 7, c: 0 }, e: { r: 7, c: 1 } },
+        { s: { r: 8, c: 0 }, e: { r: 8, c: 1 } },
+        { s: { r: 9, c: 0 }, e: { r: 9, c: 1 } },
+        { s: { r: 10, c: 0 }, e: { r: 10, c: 1 } },
+        { s: { r: 12, c: 0 }, e: { r: 12, c: Math.max(5, reporte.columnas.length - 1) } }
+    ];
+
+    // Alturas de fila
+    aplicarAlturaFila(hojaResumen, 0, 0, 24);
+    aplicarAlturaFila(hojaResumen, 1, 2, 18);
+    aplicarAlturaFila(hojaResumen, 4, 6, 20);
+    aplicarAlturaFila(hojaResumen, 7, 11, 30);
+    aplicarAlturaFila(hojaResumen, 12, 12, 20);
+    aplicarAlturaFila(hojaResumen, 13, 13, 22);
+
+    // Aplicar estilos de encabezado
+    aplicarEstilo(hojaResumen, "A1:F1", estiloTitulo);
+    aplicarEstilo(hojaResumen, "A2:F2", estiloSubtitulo);
+    aplicarEstilo(hojaResumen, "A3:F3", estiloSubtitulo);
+    
+    // Aplicar estilos de resumen
+    aplicarEstilo(hojaResumen, "A5:F5", estiloEtiqueta);
+    aplicarEstilo(hojaResumen, "A6:F6", estiloEtiqueta);
+    aplicarEstilo(hojaResumen, "A8:F11", estiloTexto);
+    
+    // Aplicar estilos de sección de desglose
+    aplicarEstilo(hojaResumen, `A13:${XLSX.utils.encode_col(Math.max(5, reporte.columnas.length - 1))}13`, estiloSeccion);
+    aplicarEstilo(hojaResumen, `A14:${ultimaColumnaTabla}14`, estiloCabeceraTabla);
+
+    // Aplicar estilos alternados a datos
+    if (filasDesglose.length) {
+        const filaInicioDatos = 15;
+        for (let i = 0; i < filasDesglose.length; i++) {
+            const filaActual = filaInicioDatos + i;
+            const estilo = i % 2 === 0 ? estiloFilaDatos : estiloFilaAlterna;
+            aplicarEstilo(hojaResumen, `A${filaActual}:${ultimaColumnaTabla}${filaActual}`, estilo);
+        }
+    }
+
+    hojaResumen["!ref"] = `A1:${ultimaColumnaTabla}${filaFinalTabla}`;
+    hojaResumen["!autofilter"] = { ref: `A14:${ultimaColumnaTabla}${Math.max(filaFinalTabla, 14)}` };
+    hojaResumen["!sheetViews"] = [{ showGridLines: false }];
+
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hojaResumen, "Resumen");
+    XLSX.writeFile(libro, nombreArchivoReporte(reporte.titulo, "xlsx"));
+}
+
+function exportarPdf(reporte, analisis, tipo) {
+    if (!window.jspdf) throw new Error("La biblioteca de PDF no está disponible.");
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const margen = 15;
+    const ancho = 268;
+    const colorPrincipal = [31, 41, 55];
+    const colorAcento = [217, 109, 18];
+    const colorFondo = [248, 250, 252];
+
+    // Encabezado profesional
+    pdf.setFillColor(...colorPrincipal);
+    pdf.rect(0, 0, 297, 25, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont("Helvetica", "bold");
+    pdf.setFontSize(18);
+    pdf.text("EX-Prot", margen, 14);
+    pdf.setFont("Helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text("Sistema de Control Industrial", 160, 14);
+    
+    // Línea divisoria
+    pdf.setDrawColor(...colorAcento);
+    pdf.setLineWidth(1);
+    pdf.line(margen, 26, 297 - margen, 26);
+
+    // Título del reporte
+    pdf.setTextColor(...colorPrincipal);
+    pdf.setFont("Helvetica", "bold");
+    pdf.setFontSize(14);
+    let y = 32;
+    pdf.text(reporte.titulo, margen, y);
+    y += 7;
+
+    pdf.setFont("Helvetica", "normal");
+    pdf.setFontSize(9);
+    pdf.setTextColor(100, 100, 100);
+    pdf.text(`Generado: ${new Date().toLocaleString("es-MX")}`, margen, y);
+    y += 6;
+    pdf.text(`Total analizado: ${formatoNumero(reporte.total, 2)} ${reporte.unidad} | Registros: ${reporte.filas.length}`, margen, y);
+    y += 10;
+
+    // Tabla de indicadores clave
+    const indicadoresTabla = [
+        ["Indicador destacado", reporte.nombre(reporte.lider)],
+        ["Valor máximo", `${formatoNumero(reporte.valor(reporte.lider), 2)}`],
+        ["Participación", `${formatoNumero(reporte.total ? (reporte.valor(reporte.lider) / reporte.total) * 100 : 0, 1)}%`],
+        ["Interpretación", analisis.interpretacion],
+        ["Acción sugerida", analisis.recomendacion]
+    ];
+
+    if (typeof pdf.autoTable === "function") {
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            tableWidth: ancho,
+            head: [["Concepto", "Detalle"]],
+            body: indicadoresTabla,
+            theme: "grid",
+            styles: {
+                fontSize: 8,
+                cellPadding: 3,
+                overflow: "linebreak",
+                valign: "middle",
+                textColor: colorPrincipal,
+                lineColor: [216, 222, 232]
+            },
+            headStyles: {
+                fillColor: colorAcento,
+                textColor: [255, 255, 255],
+                fontStyle: "bold",
+                fontSize: 9
+            },
+            alternateRowStyles: {
+                fillColor: colorFondo
+            },
+            columnStyles: {
+                0: { cellWidth: 50, fontStyle: "bold" },
+                1: { cellWidth: 180 }
+            },
+            didParseCell: function (cell) {
+                if (cell.section === "body" && cell.column.index === 0) {
+                    cell.cell.styles.fillColor = [229, 238, 245];
+                }
+            }
+        });
+        y = pdf.lastAutoTable.finalY + 10;
+    }
+
+    // Gráfica con mejor tamaño y calidad
+    const lienzosPorReporte = {
+        defectos: "graficaDefectos",
+        causasParo: "graficaParos",
+        fallasMaquinas: "graficaMaquinas",
+        mantenimiento: "graficaMantenimiento",
+        productos: "graficaProduccionProducto",
+        materiales: "graficaConsumoMateriaPrima",
+        maquinas: "graficaTiempoMuertoMaquina",
+        lineas: "graficaEficienciaLinea",
+        operadores: "graficaProductividadOperadores",
+        factoresDefectos: "graficaFactoresDefectos"
+    };
+    
+    const lienzo = document.getElementById(lienzosPorReporte[tipo]);
+    if (lienzo && lienzo.width && lienzo.height) {
+        // Verificar si necesitamos nueva página
+        if (y > 130) {
+            pdf.addPage();
+            y = margen;
+        }
+        
+        try {
+            // Crear canvas exportable con mejor resolución
+            const lienzoExportable = crearLienzoExportable(lienzo);
+            
+            // Encabezado de sección de gráfica
+            pdf.setDrawColor(...colorAcento);
+            pdf.setLineWidth(0.5);
+            pdf.rect(margen, y - 2, ancho, 2, "F");
+            
+            pdf.setFont("Helvetica", "bold");
+            pdf.setFontSize(11);
+            pdf.setTextColor(...colorPrincipal);
+            pdf.text("Visualización del reporte", margen, y + 3);
+            y += 8;
+            
+            // Aumentar tamaño y mejorar calidad de imagen
+            const imagenData = lienzoExportable.toDataURL("image/png", 1.0);
+            
+            // Ajustar tamaño de la gráfica según tipo
+            let anchoGrafica = 145;
+            let altoGrafica = 80;
+            
+            // Para gráficas de barras horizontales (defectos y máquinas), ajustar proporciones
+            if (tipo === "defectos" || tipo === "fallasMaquinas") {
+                anchoGrafica = 150;
+                altoGrafica = Math.min(90, 8 + (lienzo.width / lienzo.height) * 70);
+            }
+            
+            pdf.addImage(imagenData, "PNG", margen, y, anchoGrafica, altoGrafica, undefined, "FAST");
+            y += altoGrafica + 8;
+        } catch (error) {
+            console.error("Error al agregar imagen de gráfica:", error);
+        }
+    }
+
+    // Nueva página para desglose si es necesario
+    if (y > 155) {
+        pdf.addPage();
+        y = margen;
+    }
+
+    // Desglose completo
+    pdf.setDrawColor(...colorAcento);
+    pdf.setLineWidth(0.5);
+    pdf.rect(margen, y - 2, ancho, 2, "F");
+    
+    pdf.setFont("Helvetica", "bold");
+    pdf.setFontSize(11);
+    pdf.setTextColor(...colorPrincipal);
+    pdf.text("Desglose completo", margen, y + 3);
+    y += 8;
+
+    // Normalizar filas para asegurar consistencia
+    const filasTabla = reporte.filas.map(fila =>
+        reporte.columnas.map((_, indice) => fila[indice] ?? "—")
+    );
+
+    if (typeof pdf.autoTable === "function") {
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            tableWidth: ancho,
+            head: [reporte.columnas],
+            body: filasTabla,
+            theme: "grid",
+            styles: {
+                fontSize: 7,
+                cellPadding: 2,
+                overflow: "linebreak",
+                valign: "middle",
+                textColor: colorPrincipal,
+                lineColor: [216, 222, 232]
+            },
+            headStyles: {
+                fillColor: colorPrincipal,
+                textColor: [255, 255, 255],
+                fontStyle: "bold",
+                fontSize: 8,
+                cellPadding: 3
+            },
+            alternateRowStyles: {
+                fillColor: colorFondo
+            },
+            didParseCell: function (cell) {
+                if (cell.section === "body") {
+                    cell.cell.styles.fontSize = 7;
+                    cell.cell.styles.textColor = colorPrincipal;
+                }
+            }
+        });
+    }
+
+    pdf.save(nombreArchivoReporte(reporte.titulo, "pdf"));
+}
+
+async function generarReporteGeneralPdf() {
+    const boton = document.getElementById("botonReporteGeneral");
+    const textoOriginal = boton ? boton.textContent : "Generar reporte general";
+    if (boton) {
+        boton.disabled = true;
+        boton.textContent = "Preparando reporte…";
+    }
+
+    try {
+        await cargarDatosReporteSiFaltan();
+
+        const [prediccionRespuesta, gruposRespuesta] = await Promise.allSettled([
+            fetch(API + "prediccion-fallas/"),
+            fetch(API + "agrupamiento-maquinas/")
+        ]);
+        const obtenerJson = async resultado => {
+            if (resultado.status !== "fulfilled" || !resultado.value.ok) return null;
+            return resultado.value.json();
+        };
+        const prediccion = await obtenerJson(prediccionRespuesta);
+        const agrupamiento = await obtenerJson(gruposRespuesta);
+
+        if (!window.jspdf || typeof window.jspdf.jsPDF !== "function") {
+            throw new Error("La biblioteca de PDF no está disponible.");
+        }
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const margen = 15;
+        const ancho = 267;
+        const colorPrincipal = [31, 41, 55];
+        const colorAcento = [217, 109, 18];
+        const colorSuave = [248, 250, 252];
+        let y = 15;
+
+        const nuevaPaginaSiNecesario = (altura = 20) => {
+            if (y + altura > 190) {
+                pdf.addPage();
+                y = margen;
+            }
+        };
+        const encabezadoSeccion = titulo => {
+            nuevaPaginaSiNecesario(14);
+            pdf.setFillColor(...colorAcento);
+            pdf.rect(margen, y, ancho, 2, "F");
+            pdf.setTextColor(...colorPrincipal);
+            pdf.setFont("Helvetica", "bold");
+            pdf.setFontSize(12);
+            pdf.text(titulo, margen, y + 9);
+            y += 15;
+        };
+        const textoSeguroPdf = valor => String(valor ?? "—").replace(/[\r\n]+/g, " ");
+
+        pdf.setFillColor(...colorPrincipal);
+        pdf.rect(0, 0, 297, 29, "F");
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("Helvetica", "bold");
+        pdf.setFontSize(20);
+        pdf.text("EX-Prot", margen, 14);
+        pdf.setFont("Helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.text("Reporte general del sistema de control industrial", margen, 22);
+        pdf.text(`Generado: ${new Date().toLocaleString("es-MX")}`, 205, 15);
+        y = 39;
+
+        encabezadoSeccion("Resumen ejecutivo");
+        const reportesGenerales = [
+            ["productos", "Producción por producto"],
+            ["materiales", "Consumo de materia prima"],
+            ["maquinas", "Tiempo muerto por máquina"],
+            ["lineas", "Productividad por línea"],
+            ["operadores", "Productividad de operadores"],
+            ["defectos", "Defectos por producto"],
+            ["causasParo", "Causas de paro"],
+            ["fallasMaquinas", "Fallas de máquinas"],
+            ["mantenimiento", "Mantenimiento registrado"],
+            ["factoresDefectos", "Factores asociados a defectos"]
+        ];
+        const resumen = reportesGenerales.map(([tipo, nombre]) => {
+            const resultado = obtenerReporteExportable(tipo);
+            if (!resultado || !resultado.datos.length) return [nombre, "Sin datos", "—", "—"];
+            const { datos, reporte } = resultado;
+            const valorLider = reporte.valor(reporte.lider);
+            return [
+                nombre,
+                `${formatoNumero(datos.length)} registro(s)`,
+                textoSeguroPdf(reporte.nombre(reporte.lider)),
+                `${formatoNumero(valorLider, 2)} ${reporte.unidad}`
+            ];
+        });
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            tableWidth: ancho,
+            head: [["Módulo analizado", "Cobertura", "Indicador principal", "Valor destacado"]],
+            body: resumen,
+            theme: "grid",
+            styles: { fontSize: 8, cellPadding: 3, textColor: colorPrincipal, lineColor: [216, 222, 232] },
+            headStyles: { fillColor: colorPrincipal, textColor: [255, 255, 255], fontStyle: "bold" },
+            alternateRowStyles: { fillColor: colorSuave }
+        });
+        y = pdf.lastAutoTable.finalY + 10;
+
+        encabezadoSeccion("Lectura de resultados y acciones sugeridas");
+        const lecturas = reportesGenerales.map(([tipo, nombre]) => {
+            const resultado = obtenerReporteExportable(tipo);
+            if (!resultado || !resultado.datos.length) return [nombre, "No hay registros suficientes para interpretar este módulo."];
+            const { datos, reporte } = resultado;
+            const participacion = reporte.total ? (reporte.valor(reporte.lider) / reporte.total) * 100 : 0;
+            const analisis = generarAnalisisReporte(tipo, reporte, datos, participacion);
+            return [nombre, `${analisis.interpretacion} ${analisis.recomendacion}`];
+        });
+        pdf.autoTable({
+            startY: y,
+            margin: { left: margen, right: margen },
+            tableWidth: ancho,
+            head: [["Módulo", "Interpretación y acción recomendada"]],
+            body: lecturas,
+            theme: "grid",
+            styles: { fontSize: 8, cellPadding: 3, overflow: "linebreak", textColor: colorPrincipal },
+            headStyles: { fillColor: colorAcento, textColor: [255, 255, 255], fontStyle: "bold" },
+            columnStyles: { 0: { cellWidth: 58, fontStyle: "bold" }, 1: { cellWidth: 195 } }
+        });
+        y = pdf.lastAutoTable.finalY + 10;
+
+        encabezadoSeccion("Gráficas consolidadas");
+        const lienzosPorReporte = {
+            defectos: "graficaDefectos", causasParo: "graficaParos", fallasMaquinas: "graficaMaquinas",
+            mantenimiento: "graficaMantenimiento", productos: "graficaProduccionProducto",
+            materiales: "graficaConsumoMateriaPrima", maquinas: "graficaTiempoMuertoMaquina",
+            lineas: "graficaEficienciaLinea", operadores: "graficaProductividadOperadores",
+            factoresDefectos: "graficaFactoresDefectos"
+        };
+        for (let indice = 0; indice < reportesGenerales.length; indice += 2) {
+            nuevaPaginaSiNecesario(82);
+            const fila = reportesGenerales.slice(indice, indice + 2);
+            fila.forEach(([tipo, nombre], posicion) => {
+                const lienzo = document.getElementById(lienzosPorReporte[tipo]);
+                if (!lienzo || !lienzo.width) return;
+                const exportCanvas = crearLienzoExportable(lienzo);
+                if (!exportCanvas) return;
+                const x = margen + posicion * 136;
+                pdf.setTextColor(...colorPrincipal);
+                pdf.setFont("Helvetica", "bold");
+                pdf.setFontSize(9);
+                pdf.text(nombre, x, y);
+                pdf.addImage(exportCanvas.toDataURL("image/png", 1.0), "PNG", x, y + 3, 125, 62, undefined, "FAST");
+            });
+            y += 75;
+        }
+
+        encabezadoSeccion("Predicción de fallas");
+        if (prediccion && prediccion.predicciones) {
+            const filasPrediccion = [...prediccion.predicciones]
+                .sort((a, b) => Number(b.probabilidad_falla) - Number(a.probabilidad_falla))
+                .map(item => {
+                    const riesgo = Number(item.probabilidad_falla || 0);
+                    return [textoSeguroPdf(item.maquina), `${(riesgo * 100).toFixed(1)}%`, nivelRiesgo(riesgo), riesgo >= .7 ? "Revisar con prioridad" : riesgo >= .4 ? "Programar revisión" : "Mantener seguimiento"];
+                });
+            pdf.autoTable({ startY: y, margin: { left: margen, right: margen }, tableWidth: ancho, head: [["Máquina", "Riesgo estimado", "Nivel", "Acción"]], body: filasPrediccion, theme: "grid", styles: { fontSize: 8, cellPadding: 3, textColor: colorPrincipal }, headStyles: { fillColor: colorPrincipal, textColor: [255, 255, 255] }, alternateRowStyles: { fillColor: colorSuave } });
+            y = pdf.lastAutoTable.finalY + 8;
+            pdf.setFont("Helvetica", "normal");
+            pdf.setFontSize(8);
+            pdf.text(`Precisión de prueba reportada: ${(Number(prediccion.precision_prueba || 0) * 100).toFixed(0)}%. Esta estimación orienta la revisión preventiva y no sustituye una inspección técnica.`, margen, y);
+            y += 10;
+        } else {
+            pdf.setFont("Helvetica", "normal");
+            pdf.setFontSize(9);
+            pdf.text("La predicción no pudo obtenerse en este momento; el resto del reporte sí fue generado.", margen, y);
+            y += 10;
+        }
+
+        encabezadoSeccion("Agrupamiento de máquinas");
+        if (agrupamiento && agrupamiento.resultado) {
+            const grupos = [...new Set(agrupamiento.resultado.map(item => item.grupo))].sort((a, b) => a - b);
+            const filasGrupos = grupos.map(grupo => [
+                `Perfil ${Number(grupo) + 1}`,
+                agrupamiento.resultado.filter(item => item.grupo === grupo).map(item => textoSeguroPdf(item.maquina)).join(", "),
+                "Comparar condiciones y mantenimiento dentro del mismo perfil"
+            ]);
+            pdf.autoTable({ startY: y, margin: { left: margen, right: margen }, tableWidth: ancho, head: [["Perfil", "Máquinas agrupadas", "Uso recomendado"]], body: filasGrupos, theme: "grid", styles: { fontSize: 8, cellPadding: 3, overflow: "linebreak", textColor: colorPrincipal }, headStyles: { fillColor: colorAcento, textColor: [255, 255, 255] }, alternateRowStyles: { fillColor: colorSuave } });
+            y = pdf.lastAutoTable.finalY + 8;
+            const varianza = (agrupamiento.varianza_explicada || []).reduce((suma, valor) => suma + Number(valor || 0), 0) * 100;
+            pdf.setFont("Helvetica", "normal");
+            pdf.setFontSize(8);
+            pdf.text(`Perfiles encontrados: ${grupos.length}. Información resumida: ${varianza.toFixed(0)}%.`, margen, y);
+        } else {
+            pdf.setFont("Helvetica", "normal");
+            pdf.setFontSize(9);
+            pdf.text("El agrupamiento no pudo obtenerse en este momento; el resto del reporte sí fue generado.", margen, y);
+        }
+
+        pdf.save(`reporte-general-ex-prot-${new Date().toISOString().slice(0, 10)}.pdf`);
+    } catch (error) {
+        console.error("Error al generar el reporte general:", error);
+        alert("No fue posible generar el reporte general. Verifica que el backend y las bibliotecas de PDF estén disponibles.");
+    } finally {
+        if (boton) {
+            boton.disabled = false;
+            boton.textContent = textoOriginal;
+        }
+    }
+}
+
+async function abrirVistaPreviaAnalisis(tipo) {
+    const esPrediccion = tipo === "prediccion";
+    let datos = esPrediccion ? datosPrediccionActual : datosAgrupamientoActual;
+    if (!datos) {
+        const endpoint = esPrediccion ? "prediccion-fallas/" : "agrupamiento-maquinas/";
+        const respuesta = await fetch(API + endpoint);
+        if (!respuesta.ok) {
+            alert("No fue posible cargar este análisis para la vista previa.");
+            return;
+        }
+        datos = await respuesta.json();
+        if (esPrediccion) datosPrediccionActual = datos;
+        else datosAgrupamientoActual = datos;
+    }
+
+    const modal = document.getElementById("modalDetalleReporte");
+    const titulo = document.getElementById("tituloDetalleReporte");
+    const contenido = document.getElementById("contenidoDetalleReporte");
+    const footer = modal.querySelector(".detail-modal__footer");
+    const fecha = new Date().toLocaleString("es-MX");
+    titulo.textContent = `Vista previa PDF - ${esPrediccion ? "Predicción de fallas" : "Agrupamiento de máquinas"}`;
+
+    if (esPrediccion) {
+        const predicciones = (datos.predicciones || []).slice().sort((a, b) => Number(b.probabilidad_falla) - Number(a.probabilidad_falla));
+        const principal = predicciones[0];
+        const precision = Number(datos.precision_prueba || 0) * 100;
+        contenido.innerHTML = `
+            <div class="export-preview analysis-export-preview">
+                <div class="export-preview__brand"><div><span>EX-Prot</span><strong>Predicción de posibles fallas</strong></div><small>${fecha}</small></div>
+                <div class="export-preview__summary">
+                    <div><span>Máquinas analizadas</span><strong>${formatoNumero(datos.registros || predicciones.length)}</strong></div>
+                    <div><span>Mayor atención</span><strong>${textoSeguro(principal?.maquina || "Sin resultado")}</strong></div>
+                    <div><span>Riesgo máximo</span><strong>${principal ? `${(Number(principal.probabilidad_falla) * 100).toFixed(1)}% · ${nivelRiesgo(Number(principal.probabilidad_falla))}` : "No disponible"}</strong></div>
+                </div>
+                <div class="export-preview__insight"><h4>Qué significa este análisis</h4><p>El sistema compara las condiciones actuales de cada máquina con registros históricos para estimar el riesgo de falla. El resultado sirve para priorizar inspecciones y mantenimiento preventivo; no representa una certeza.</p></div>
+                <div class="export-preview__analysis"><h4>Qué hacer ahora</h4><p>${principal ? `Revisa primero <strong>${textoSeguro(principal.maquina)}</strong>. Su resultado es el más alto del grupo; verifica temperatura, vibración, presión, horas de operación y mantenimientos pendientes.` : "No hay suficientes datos para emitir una recomendación."}</p></div>
+                <div class="export-preview__analysis"><h4>Qué tan confiable es la estimación</h4><p>En la prueba interna, el modelo acertó <strong>${precision.toFixed(0)}%</strong> de los casos evaluados. Esta medida puede cambiar cuando se agregan nuevos registros. Para mejorarla, registra de forma constante las condiciones de operación y el resultado real de cada mantenimiento.</p></div>
+                <div class="export-preview__table-wrap"><h4>Detalle por máquina</h4><div class="table-responsive"><table class="table export-preview__table"><thead><tr><th>Máquina</th><th>Riesgo estimado</th><th>Nivel</th><th>Recomendación</th></tr></thead><tbody>${predicciones.map(item => { const riesgo = Number(item.probabilidad_falla || 0); return `<tr><td>${textoSeguro(item.maquina)}</td><td>${(riesgo * 100).toFixed(1)}%</td><td>${nivelRiesgo(riesgo)}</td><td>${riesgo >= .7 ? "Revisar con prioridad" : riesgo >= .4 ? "Programar revisión" : "Mantener seguimiento"}</td></tr>`; }).join("")}</tbody></table></div></div>
+            </div>`;
+    } else {
+        const grupos = datos.resultado ? [...new Set(datos.resultado.map(item => item.grupo))].sort((a, b) => a - b) : [];
+        const varianza = (datos.varianza_explicada || []).reduce((suma, valor) => suma + Number(valor || 0), 0) * 100;
+        contenido.innerHTML = `
+            <div class="export-preview analysis-export-preview">
+                <div class="export-preview__brand"><div><span>EX-Prot</span><strong>Agrupamiento de máquinas</strong></div><small>${fecha}</small></div>
+                <div class="export-preview__summary"><div><span>Máquinas analizadas</span><strong>${formatoNumero(datos.resultado?.length || 0)}</strong></div><div><span>Perfiles encontrados</span><strong>${formatoNumero(grupos.length)}</strong></div><div><span>Información resumida</span><strong>${varianza.toFixed(0)}%</strong></div></div>
+                <div class="export-preview__insight"><h4>Qué significa este análisis</h4><p>El sistema agrupa máquinas que presentan condiciones de operación parecidas considerando sus registros disponibles. Un perfil no es una calificación: es una forma de comparar equipos con comportamientos similares.</p></div>
+                <div class="export-preview__analysis"><h4>Cómo usar el resultado</h4><p>Compara las máquinas que aparecen dentro del mismo perfil. Si una empieza a presentar fallas, revisa las demás del grupo y considera acciones de mantenimiento similares.</p></div>
+                <div class="export-preview__analysis"><h4>Perfiles identificados</h4><ul>${grupos.map(grupo => `<li><strong>Perfil ${Number(grupo) + 1}:</strong> ${datos.resultado.filter(item => item.grupo === grupo).length} máquina(s): ${datos.resultado.filter(item => item.grupo === grupo).map(item => textoSeguro(item.maquina)).join(", ")}.</li>`).join("")}</ul><p class="mb-0">El ${varianza.toFixed(0)}% indica cuánta información de las condiciones originales se conserva en el resumen visual usado para formar grupos; un porcentaje mayor permite una comparación más representativa.</p></div>
+                <div class="export-preview__table-wrap"><h4>Máquinas por perfil</h4><div class="table-responsive"><table class="table export-preview__table"><thead><tr><th>Perfil</th><th>Máquinas agrupadas</th><th>Interpretación</th></tr></thead><tbody>${grupos.map(grupo => `<tr><td>Perfil ${Number(grupo) + 1}</td><td>${datos.resultado.filter(item => item.grupo === grupo).map(item => textoSeguro(item.maquina)).join(", ")}</td><td>Comparar condiciones y mantenimiento dentro del mismo perfil.</td></tr>`).join("")}</tbody></table></div></div>
+            </div>`;
+    }
+
+    footer.innerHTML = `<button class="btn btn-secondary" type="button" onclick="cerrarDetalle()">Cerrar</button><button class="btn btn-primary" type="button" onclick="exportarAnalisisPdf('${tipo}')">Descargar PDF</button>`;
+    modal.showModal();
+}
+
+function exportarAnalisisPdf(tipo) {
+    const datos = tipo === "prediccion" ? datosPrediccionActual : datosAgrupamientoActual;
+    if (!datos || !window.jspdf) {
+        alert("La información o la biblioteca de PDF no están disponibles.");
+        return;
+    }
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const margen = 15;
+    const ancho = 267;
+    const principal = [31, 41, 55];
+    const acento = [217, 109, 18];
+    pdf.setFillColor(...principal); pdf.rect(0, 0, 297, 29, "F");
+    pdf.setTextColor(255, 255, 255); pdf.setFont("Helvetica", "bold"); pdf.setFontSize(20); pdf.text("EX-Prot", margen, 14);
+    pdf.setFont("Helvetica", "normal"); pdf.setFontSize(10); pdf.text(tipo === "prediccion" ? "Predicción de posibles fallas" : "Agrupamiento de máquinas", margen, 22);
+    let y = 40;
+    pdf.setTextColor(...principal); pdf.setFont("Helvetica", "bold"); pdf.setFontSize(13); pdf.text("Interpretación del análisis", margen, y); y += 8;
+    pdf.setFont("Helvetica", "normal"); pdf.setFontSize(9);
+    const explicacion = tipo === "prediccion" ? "El sistema compara las condiciones actuales de cada máquina con casos anteriores que tuvieron o no tuvieron fallas. El resultado es una estimación de riesgo, no una garantía de que ocurra una falla." : "El sistema reunió máquinas que se comportan de manera parecida considerando horas de operación, temperatura, vibración, presión y fallas. Los números de grupo no son una calificación: sirven para identificar equipos con perfiles similares.";
+    pdf.text(pdf.splitTextToSize(explicacion, ancho), margen, y); y += 14;
+    if (tipo === "prediccion") {
+        const predicciones = (datos.predicciones || []).slice().sort((a, b) => Number(b.probabilidad_falla) - Number(a.probabilidad_falla));
+        const principalRiesgo = predicciones[0];
+        const recomendacion = principalRiesgo ? `Qué hacer ahora: revisa primero ${principalRiesgo.maquina}. Su resultado es el más alto del grupo; verifica temperatura, vibración, presión, horas de operación y mantenimientos pendientes.` : "Qué hacer ahora: no hay suficientes datos para emitir una recomendación.";
+        const confiabilidad = `Qué tan confiable es la estimación: en la prueba interna, el modelo acertó ${(Number(datos.precision_prueba || 0) * 100).toFixed(0)}% de los casos evaluados. Esta medida puede cambiar cuando se agregan nuevos registros. Para mejorarla, registra de forma constante las condiciones de operación y el resultado real de cada mantenimiento.`;
+        pdf.setFont("Helvetica", "bold"); pdf.text("Qué hacer ahora", margen, y); y += 5;
+        pdf.setFont("Helvetica", "normal"); pdf.text(pdf.splitTextToSize(recomendacion, ancho), margen, y); y += 10;
+        pdf.setFont("Helvetica", "bold"); pdf.text("Qué tan confiable es la estimación", margen, y); y += 5;
+        pdf.setFont("Helvetica", "normal"); pdf.text(pdf.splitTextToSize(confiabilidad, ancho), margen, y); y += 12;
+        const filas = predicciones.map(item => { const riesgo = Number(item.probabilidad_falla || 0); return [item.maquina, `${(riesgo * 100).toFixed(1)}%`, nivelRiesgo(riesgo), riesgo >= .7 ? "Revisar con prioridad" : riesgo >= .4 ? "Programar revisión" : "Mantener seguimiento"]; });
+        pdf.autoTable({ startY: y, margin: { left: margen, right: margen }, tableWidth: ancho, head: [["Máquina", "Riesgo estimado", "Nivel", "Recomendación"]], body: filas, theme: "grid", styles: { fontSize: 8, cellPadding: 3 }, headStyles: { fillColor: acento, textColor: [255, 255, 255] }, alternateRowStyles: { fillColor: [248, 250, 252] } });
+        pdf.setFontSize(8); pdf.setTextColor(...principal); pdf.text(`Precisión de prueba: ${(Number(datos.precision_prueba || 0) * 100).toFixed(0)}%.`, margen, pdf.lastAutoTable.finalY + 10);
+    } else {
+        const grupos = datos.resultado ? [...new Set(datos.resultado.map(item => item.grupo))].sort((a, b) => a - b) : [];
+        const varianza = (datos.varianza_explicada || []).reduce((suma, valor) => suma + Number(valor || 0), 0) * 100;
+        const uso = "Cómo usarlo: compara las máquinas dentro del mismo perfil. Si una empieza a presentar fallas, revisa las demás del grupo y considera acciones de mantenimiento similares.";
+        pdf.setFont("Helvetica", "bold"); pdf.text("Cómo usarlo", margen, y); y += 5;
+        pdf.setFont("Helvetica", "normal"); pdf.text(pdf.splitTextToSize(uso, ancho), margen, y); y += 12;
+        pdf.setFont("Helvetica", "bold"); pdf.text("Perfiles identificados", margen, y); y += 5;
+        pdf.setFont("Helvetica", "normal");
+        grupos.forEach(grupo => {
+            const maquinas = datos.resultado.filter(item => item.grupo === grupo).map(item => item.maquina).join(", ");
+            const linea = `Perfil ${Number(grupo) + 1}: ${maquinas.length ? datos.resultado.filter(item => item.grupo === grupo).length : 0} máquina(s): ${maquinas}.`;
+            const lineas = pdf.splitTextToSize(linea, ancho);
+            pdf.text(lineas, margen, y); y += lineas.length * 4;
+        });
+        pdf.text(pdf.splitTextToSize(`El ${varianza.toFixed(0)}% indica cuánta información de las condiciones originales se conserva en el resumen visual usado para formar grupos; un porcentaje mayor permite una comparación más representativa.`, ancho), margen, y); y += 10;
+        const filas = grupos.map(grupo => [`Perfil ${Number(grupo) + 1}`, datos.resultado.filter(item => item.grupo === grupo).map(item => item.maquina).join(", "), "Comparar mantenimiento y condiciones dentro del perfil"]);
+        pdf.autoTable({ startY: y, margin: { left: margen, right: margen }, tableWidth: ancho, head: [["Perfil", "Máquinas agrupadas", "Uso recomendado"]], body: filas, theme: "grid", styles: { fontSize: 8, cellPadding: 3, overflow: "linebreak" }, headStyles: { fillColor: acento, textColor: [255, 255, 255] }, alternateRowStyles: { fillColor: [248, 250, 252] } });
+        pdf.setFontSize(8); pdf.setTextColor(...principal); pdf.text(`Perfiles encontrados: ${grupos.length}. Información resumida: ${varianza.toFixed(0)}%.`, margen, pdf.lastAutoTable.finalY + 10);
+    }
+    pdf.save(`analisis-${tipo}-ex-prot-${new Date().toISOString().slice(0, 10)}.pdf`);
+}
+
+async function descargarReporte(tipo, formato) {
+    try {
+        await cargarDatosReporteSiFaltan();
+    } catch (error) {
+        alert("No fue posible cargar los datos del reporte para exportar.");
+        return;
+    }
+
+    const resultado = obtenerReporteExportable(tipo);
+    if (!resultado) {
+        alert("Aún no hay datos para exportar. Primero muestra y carga el reporte.");
+        return;
+    }
+
+    const { datos, reporte } = resultado;
+    const participacion = reporte.total ? (reporte.valor(reporte.lider) / reporte.total) * 100 : 0;
+    const analisis = generarAnalisisReporte(tipo, reporte, datos, participacion);
+
+    try {
+        if (formato === "pdf") {
+            exportarPdf(reporte, analisis, tipo);
+        } else {
+            exportarExcel(reporte, analisis);
+        }
+        cerrarDetalle();
+    }
+    catch (error) {
+        console.error("Error al exportar el reporte:", error);
+        alert("No fue posible generar el archivo. Recarga la página para cargar las herramientas de PDF e inténtalo nuevamente.");
+    }
+}
+
+async function exportarReporte(tipo, formato) {
+    await generarVistaPreviaExportacion(tipo, formato);
+}
+function mostrarDetalle(tipo) {
+    const datos = datosAnalisisDecision[tipo] || datosGraficasGenerales[tipo] || [];
+    const modal = document.getElementById("modalDetalleReporte");
+    const titulo = document.getElementById("tituloDetalleReporte");
+    const contenido = document.getElementById("contenidoDetalleReporte");
+    const configuraciones = {
+        productos: {
+            titulo: "Producción por producto",
+            total: datos.reduce((suma, x) => suma + Number(x.cantidad_producida || 0), 0),
+            unidad: "unidades producidas",
+            lider: datos[0],
+            nombre: x => x.producto,
+            valor: x => Number(x.cantidad_producida || 0),
+            columnas: ["Producto", "Unidades", "Tiempo (min)", "Productividad (unid./min)"],
+            filas: datos.map(x => [x.producto, formatoNumero(x.cantidad_producida), formatoNumero(x.duracion_minutos, 2), formatoNumero(x.duracion_minutos ? x.cantidad_producida / x.duracion_minutos : 0, 2)])
+        },
+        materiales: {
+            titulo: "Consumo de materia prima",
+            total: datos.reduce((suma, x) => suma + Number(x.costo_consumido || 0), 0),
+            unidad: "de costo consumido",
+            lider: datos[0],
+            nombre: x => x.materia_prima,
+            valor: x => Number(x.costo_consumido || 0),
+            columnas: ["Material", "Cantidad", "Unidad", "Costo consumido", "Productos relacionados"],
+            filas: datos.map(x => [x.materia_prima, formatoNumero(x.cantidad_consumida, 2), x.unidad || "—", `$${formatoNumero(x.costo_consumido, 2)}`, x.productos || "Sin producto"])
+        },
+        maquinas: {
+            titulo: "Tiempo muerto por máquina",
+            total: datos.reduce((suma, x) => suma + Number(x.tiempo_muerto_minutos || 0), 0),
+            unidad: "minutos de tiempo muerto",
+            lider: datos[0],
+            nombre: x => x.maquina,
+            valor: x => Number(x.tiempo_muerto_minutos || 0),
+            columnas: ["Máquina", "Paros", "Tiempo muerto (min)", "Promedio por paro (min)"],
+            filas: datos.map(x => [x.maquina, formatoNumero(x.paros), formatoNumero(x.tiempo_muerto_minutos, 2), formatoNumero(x.paros ? x.tiempo_muerto_minutos / x.paros : 0, 2)])
+        },
+        lineas: {
+            titulo: "Eficiencia por línea",
+            total: datos.reduce((suma, x) => suma + Number(x.produccion || 0), 0),
+            unidad: "unidades producidas",
+            lider: [...datos].sort((a, b) => Number(b.productividad || 0) - Number(a.productividad || 0))[0],
+            nombre: x => x.linea,
+            valor: x => Number(x.productividad || 0),
+            columnas: ["Línea", "Producción", "Productividad", "Tiempo efectivo (min)", "Tiempo muerto (min)"],
+            filas: datos.map(x => [x.linea, formatoNumero(x.produccion), `${formatoNumero(x.productividad, 2)} unid./min`, formatoNumero(x.tiempo_efectivo_minutos, 2), formatoNumero(x.tiempo_muerto_minutos, 2)])
+        },
+        operadores: {
+            titulo: "Productividad de operadores",
+            total: datos.reduce((suma, x) => suma + Number(x.produccion || 0), 0),
+            unidad: "unidades producidas",
+            lider: [...datos].sort((a, b) => Number(b.productividad || 0) - Number(a.productividad || 0))[0],
+            nombre: x => x.nombre,
+            valor: x => Number(x.productividad || 0),
+            columnas: ["Operador", "Turno", "Línea", "Producción", "Productividad", "Defectos"],
+            filas: datos.map(x => [x.nombre, x.turno || "—", x.linea_produccion || "—", formatoNumero(x.produccion), `${formatoNumero(x.productividad, 2)} unid./min`, formatoNumero(x.defectos)])
+        },
+        factoresDefectos: {
+            titulo: "Factores asociados a defectos",
+            total: datos.reduce((suma, x) => suma + Number(x.porcentaje_defectos || 0), 0),
+            unidad: "% de defectos acumulado",
+            lider: [...datos].sort((a, b) => Number(b.porcentaje_defectos || 0) - Number(a.porcentaje_defectos || 0))[0],
+            nombre: x => `${x.variable}: ${x.valor}`,
+            valor: x => Number(x.porcentaje_defectos || 0),
+            columnas: ["Variable", "Valor", "% de defectos"],
+            filas: datos.map(x => [x.variable, x.valor, `${formatoNumero(x.porcentaje_defectos, 2)}%`])
+        }
+    };
+    const detallesGenerales = {
+        defectos: ["Productos con más defectos", "defectos registrados", "producto", "defectos", ["Producto", "Defectos"]],
+        causasParo: ["Principales causas de paro", "minutos de paro", "causa", "minutos", ["Causa", "Tiempo detenido (min)"]],
+        fallasMaquinas: ["Máquinas con más fallas", "fallas registradas", "maquina", "fallas", ["Máquina", "Fallas"]],
+        mantenimiento: ["Mantenimiento", "servicios realizados", "tipo", "cantidad", ["Tipo de mantenimiento", "Servicios"]]
+    };
+    if (detallesGenerales[tipo]) {
+        const [tituloGeneral, unidadGeneral, campoNombre, campoValor, encabezados] = detallesGenerales[tipo];
+        const totalGeneral = datos.reduce((suma, x) => suma + Number(x[campoValor] || 0), 0);
+        configuraciones[tipo] = {
+            titulo: tituloGeneral,
+            total: totalGeneral,
+            unidad: unidadGeneral,
+            lider: datos[0],
+            nombre: x => x[campoNombre],
+            valor: x => Number(x[campoValor] || 0),
+            columnas: [...encabezados, "Participación"],
+            filas: datos.map(x => [
+                x[campoNombre],
+                formatoNumero(x[campoValor], 2),
+                `${formatoNumero(totalGeneral ? Number(x[campoValor] || 0) / totalGeneral * 100 : 0, 1)}%`
+            ])
+        };
+    }
+    const reporte = configuraciones[tipo];
+    titulo.textContent = reporte.titulo;
+
+    if (!datos.length) {
+        contenido.innerHTML = '<p class="text-muted mb-0">No hay información disponible para elaborar el reporte detallado.</p>';
+    } else {
+        const participacion = reporte.total ? (reporte.valor(reporte.lider) / reporte.total) * 100 : 0;
+        const analisis = generarAnalisisReporte(tipo, reporte, datos, participacion);
+        contenido.innerHTML = `
+            <div class="detail-kpis">
+                <div><span>Total analizado</span><strong>${tipo === "materiales" ? "$" : ""}${formatoNumero(reporte.total, 2)} ${tipo === "materiales" ? "" : reporte.unidad}</strong></div>
+                <div><span>Registros</span><strong>${formatoNumero(datos.length)}</strong></div>
+                <div><span>Indicador destacado</span><strong>${textoSeguro(reporte.nombre(reporte.lider))}</strong></div>
+            </div>
+            <section class="detail-chart-panel">
+                <h4>Visualización ampliada</h4>
+                <div class="detail-chart"><canvas id="graficaDetalleReporte"></canvas></div>
+            </section>
+            <section class="detail-insight">
+                <h4>Hallazgo principal</h4>
+                <p><strong>${textoSeguro(reporte.nombre(reporte.lider))}</strong> tiene el valor más alto con <strong>${formatoNumero(reporte.valor(reporte.lider), 2)}</strong>. ${["materiales", "maquinas", "productos", "defectos", "causasParo", "fallasMaquinas", "mantenimiento"].includes(tipo) ? `Representa ${participacion.toFixed(1)}% del total analizado.` : "Revisa este resultado junto con la producción y el tiempo efectivo para tomar decisiones."}</p>
+            </section>
+            <section class="detail-analysis">
+                <h4>Análisis para la toma de decisiones</h4>
+                <p>${textoSeguro(analisis.interpretacion)}</p>
+                <p><strong>Lectura histórica:</strong> ${textoSeguro(analisis.pronostico)}</p>
+                <p><strong>Acción sugerida:</strong> ${textoSeguro(analisis.recomendacion)}</p>
+                <small class="text-muted">La estimación usa únicamente los registros históricos cargados; no sustituye una predicción estadística con series de tiempo completas.</small>
+            </section>
+            <section><h4>Desglose completo</h4>${crearTablaDetalle(reporte.columnas, reporte.filas)}</section>`;
+
+        crearGrafica("graficaDetalleReporte", {
+            type: ["causasParo", "mantenimiento"].includes(tipo) ? "doughnut" : "bar",
+            data: {
+                labels: datos.map(reporte.nombre),
+                datasets: [{
+                    label: reporte.unidad,
+                    data: datos.map(reporte.valor),
+                    backgroundColor: ["causasParo", "mantenimiento"].includes(tipo) ? coloresGrafica : "#e67e22",
+                    borderColor: "#1e2022",
+                    borderWidth: ["causasParo", "mantenimiento"].includes(tipo) ? 2 : 0,
+                    borderRadius: 5,
+                    maxBarThickness: 42
+                }]
+            },
+            options: ["causasParo", "mantenimiento"].includes(tipo)
+                ? opcionesCirculares(reporte.unidad)
+                : opcionesBarrasDecision(reporte.unidad)
+        });
+    }
+    modal.showModal();
+}
+
+function cerrarDetalle() {
+    document.getElementById("modalDetalleReporte").close();
+}
+
+async function cargarAnalisisDecision() {
+
+    const [productos, materiales, maquinas, lineas, operadores, factoresDefectos] = await Promise.all([
+        fetch(API + "productos-produccion/").then(r => r.json()),
+        fetch(API + "materia-prima-consumo/").then(r => r.json()),
+        fetch(API + "maquinas-tiempo-muerto/").then(r => r.json()),
+        fetch(API + "lineas/").then(r => r.json()),
+        fetch(API + "operadores/").then(r => r.json()),
+        fetch(API + "defectos-factores/").then(r => r.json())
+    ]);
+
+    Object.assign(datosAnalisisDecision, { productos, materiales, maquinas, lineas, operadores, factoresDefectos });
+
+    crearGraficaBarrasDecision("graficaProduccionProducto", productos.map(x => x.producto), productos.map(x => x.cantidad_producida), "Producción", "unidades", "#e67e22");
+    crearGraficaBarrasDecision("graficaConsumoMateriaPrima", materiales.map(x => x.materia_prima), materiales.map(x => x.cantidad_consumida), "Consumo", "unidades", "#78d49a");
+    crearGraficaBarrasDecision("graficaTiempoMuertoMaquina", maquinas.map(x => x.maquina), maquinas.map(x => x.tiempo_muerto_minutos), "Tiempo muerto", "min", "#ff846e");
+    crearGraficaBarrasDecision("graficaEficienciaLinea", lineas.map(x => x.linea), lineas.map(x => x.productividad), "Productividad", "unid./min", "#5dade2");
+    crearGraficaBarrasDecision("graficaProductividadOperadores", operadores.map(x => x.nombre), operadores.map(x => x.productividad), "Productividad", "unid./min", "#bb8fce");
+    const factoresPrincipales = factoresDefectos.slice(0, 10);
+    crearGraficaBarrasDecision("graficaFactoresDefectos", factoresPrincipales.map(x => `${x.variable}: ${x.valor}`), factoresPrincipales.map(x => x.porcentaje_defectos), "Defectos", "%", "#d96d12");
+}
+
+
+// ==========================================
+// PREDICCIÓN
+// ==========================================
+
+async function prediccionFallas() {
+    return ejecutarAnalisis("botonPrediccion", "Predicción de posibles fallas", "prediccion-fallas/");
+
+}
+
+
+
+// ==========================================
+// K-MEANS
+// ==========================================
+
+async function agruparMaquinas() {
+    return ejecutarAnalisis("botonKmeans", "Agrupamiento de máquinas con K-Means", "agrupamiento-maquinas/");
+
+}
+
+function nivelRiesgo(probabilidad) {
+    if (probabilidad >= 0.7) return "Alto";
+    if (probabilidad >= 0.4) return "Medio";
+    return "Bajo";
+}
+
+function renderizarPrediccionFallas(datos) {
+    if (!datos.predicciones) {
+        return `<div class="analysis-message"><h6>Aún no se puede generar una predicción</h6><p>${textoSeguro(datos.mensaje || "No hay datos suficientes.")}</p><p class="mb-0">Registra las condiciones y los mantenimientos de más máquinas para que el sistema pueda comparar casos con y sin fallas.</p></div>`;
+    }
+    const predicciones = [...datos.predicciones].sort((a, b) => b.probabilidad_falla - a.probabilidad_falla);
+    const principal = predicciones[0];
+    const precision = Number(datos.precision_prueba || 0) * 100;
+    return `
+        <div class="analysis-explanation"><h6>¿Qué significa este análisis?</h6><p>El sistema compara las condiciones actuales de cada máquina con casos anteriores que tuvieron o no tuvieron fallas. El resultado es una <strong>estimación de riesgo</strong>, no una garantía de que ocurra una falla.</p></div>
+        <div class="analysis-summary"><div><span>Máquinas analizadas</span><strong>${formatoNumero(datos.registros)}</strong></div><div><span>Mayor atención</span><strong>${textoSeguro(principal.maquina)}</strong></div><div><span>Riesgo estimado</span><strong>${(Number(principal.probabilidad_falla) * 100).toFixed(1)}% · ${nivelRiesgo(Number(principal.probabilidad_falla))}</strong></div></div>
+        <div class="analysis-recommendation"><strong>Qué hacer ahora:</strong> revisa primero <strong>${textoSeguro(principal.maquina)}</strong>. Su resultado es el más alto del grupo; verifica temperatura, vibración, presión, horas de operación y mantenimientos pendientes.</div>
+        <section class="analysis-note"><h6>Qué tan confiable es la estimación</h6><p>En la prueba interna, el modelo acertó <strong>${precision.toFixed(0)}%</strong> de los casos evaluados. Esta medida puede cambiar cuando se agregan nuevos registros. Para mejorarla, registra de forma constante las condiciones de operación y el resultado real de cada mantenimiento.</p></section>
+        <section><h6>Riesgo por máquina</h6>${crearTablaDetalle(["Máquina", "Riesgo estimado", "Nivel", "Recomendación"], predicciones.map(x => { const riesgo = Number(x.probabilidad_falla); return [x.maquina, `${(riesgo * 100).toFixed(1)}%`, nivelRiesgo(riesgo), riesgo >= 0.7 ? "Revisar con prioridad" : riesgo >= 0.4 ? "Programar revisión" : "Mantener seguimiento"]; }))}</section>`;
+}
+
+function renderizarAgrupamiento(datos) {
+    if (!datos.resultado) {
+        return `<div class="analysis-message"><h6>Aún no se puede agrupar las máquinas</h6><p>${textoSeguro(datos.mensaje || "No hay datos suficientes.")}</p><p class="mb-0">Se requieren al menos tres máquinas con sus condiciones de operación registradas.</p></div>`;
+    }
+    const grupos = [...new Set(datos.resultado.map(x => x.grupo))].sort((a, b) => a - b);
+    const resumenGrupos = grupos.map(grupo => ({ grupo, maquinas: datos.resultado.filter(x => x.grupo === grupo) }));
+    const varianza = (datos.varianza_explicada || []).reduce((suma, x) => suma + Number(x || 0), 0) * 100;
+    return `
+        <div class="analysis-explanation"><h6>¿Qué significa este análisis?</h6><p>El sistema reunió máquinas que se comportan de manera parecida considerando horas de operación, temperatura, vibración, presión y fallas. <strong>Los números de grupo no son una calificación:</strong> sirven para identificar equipos con perfiles similares.</p></div>
+        <div class="analysis-summary"><div><span>Máquinas analizadas</span><strong>${formatoNumero(datos.resultado.length)}</strong></div><div><span>Perfiles encontrados</span><strong>${formatoNumero(grupos.length)}</strong></div><div><span>Información resumida</span><strong>${varianza.toFixed(0)}%</strong></div></div>
+        <div class="analysis-recommendation"><strong>Cómo usarlo:</strong> compara las máquinas dentro del mismo perfil. Si una empieza a presentar fallas, revisa las demás de ese grupo y considera acciones de mantenimiento similares.</div>
+        <section class="analysis-note"><h6>Perfiles identificados</h6><ul>${resumenGrupos.map(x => `<li><strong>Perfil ${x.grupo + 1}:</strong> ${x.maquinas.length} máquina(s): ${x.maquinas.map(y => textoSeguro(y.maquina)).join(", ")}.</li>`).join("")}</ul><p class="mb-0">El ${varianza.toFixed(0)}% indica cuánta información de las condiciones originales se conserva en el resumen visual usado para formar grupos; un porcentaje mayor permite una comparación más representativa.</p></section>
+        <section><h6>Máquinas por perfil</h6>${crearTablaDetalle(["Máquina", "Perfil", "Interpretación"], datos.resultado.map(x => [x.maquina, `Perfil ${x.grupo + 1}`, "Comparar con las demás máquinas de este perfil"]))}</section>`;
+}
+
+async function ejecutarAnalisis(idBoton, titulo, endpoint) {
+    const boton = document.getElementById(idBoton);
+    const panel = document.getElementById("panelResultadoAnalisis");
+    const resultado = document.getElementById("resultadoAnalisis");
+
+    boton.disabled = true;
+    resultado.innerHTML = '<p class="text-muted mb-0">Procesando información…</p>';
+    document.getElementById("tituloResultadoAnalisis").textContent = titulo;
+    panel.classList.remove("is-hidden");
+
+    try {
+        const respuesta = await fetch(API + endpoint);
+        if (!respuesta.ok) throw new Error("No se pudo ejecutar el análisis.");
+        const datos = await respuesta.json();
+        resultado.innerHTML = endpoint === "prediccion-fallas/"
+            ? renderizarPrediccionFallas(datos)
+            : renderizarAgrupamiento(datos);
+        if (endpoint === "prediccion-fallas/") {
+            datosPrediccionActual = datos;
+        } else {
+            datosAgrupamientoActual = datos;
+        }
+        const accionesVistaPrevia = document.getElementById("accionesVistaPreviaAnalisis");
+        if (accionesVistaPrevia) {
+            accionesVistaPrevia.classList.remove("is-hidden");
+        }
+        return datos;
+    } catch (error) {
+        console.error(error);
+        resultado.innerHTML = '<p class="text-danger mb-0">No fue posible obtener este análisis. Intenta nuevamente.</p>';
+        return null;
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+
+
+// ==========================================
+// INICIAR
+// ==========================================
+
+async function iniciar() {
+    // El reporte se consulta sólo cuando el usuario lo solicita.
+}
+
+async function alternarReportes() {
+    const contenido = document.getElementById("contenidoReportes");
+    const boton = document.getElementById("botonReportes");
+    const estado = document.getElementById("estadoReportes");
+
+    if (reportesVisibles) {
+        contenido.classList.add("is-hidden");
+        boton.textContent = "Mostrar gráficas e información";
+        boton.setAttribute("aria-expanded", "false");
+        estado.textContent = "Reporte oculto.";
+        reportesVisibles = false;
+        return;
+    }
+
+    // Al volver a mostrarlo no se consulta ni se recrea nada: sólo se muestra.
+    if (datosReportesCargados) {
+        contenido.classList.remove("is-hidden");
+        boton.textContent = "Ocultar gráficas e información";
+        boton.setAttribute("aria-expanded", "true");
+        estado.textContent = "Reporte mostrado con la información ya cargada.";
+        reportesVisibles = true;
+        return;
+    }
+
+    boton.disabled = true;
+    boton.textContent = "Actualizando reporte…";
+    estado.textContent = "Consultando datos y ajustando las gráficas…";
+
+    try {
+        await Promise.all([
+            cargarDashboard(), cargarProduccion(), cargarCalidad(), cargarParos(),
+            cargarDefectos(), cargarCausas(), cargarMaquinas(), cargarMantenimiento(),
+            cargarAnalisisDecision()
+        ]);
+        contenido.classList.remove("is-hidden");
+        boton.textContent = "Ocultar gráficas e información";
+        boton.setAttribute("aria-expanded", "true");
+        estado.textContent = "Reporte actualizado. Las gráficas circulares muestran valor y porcentaje.";
+        reportesVisibles = true;
+        datosReportesCargados = true;
+    } catch (error) {
+        console.error("No se pudo cargar el reporte:", error);
+        estado.textContent = "No fue posible cargar el reporte. Verifica que el servidor esté disponible.";
+        boton.textContent = "Reintentar cargar reporte";
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+
+iniciar();
+
+</script>
+
+
+</body>
+
+</html>

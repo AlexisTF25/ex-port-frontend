@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Producción - EX-Prot</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/produccion.css">
+
+</head>
+<script src="js/paginacion.js"></script>
+<script src="js/filtros_rapidos.js"></script>
+
+
+<body class="bg-light">
+
+
+<nav class="navbar navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <span class="navbar-brand">
+            EX-Prot
+        </span>
+
+        <span class="text-white">
+            Gestión de Producción
+        </span>
+
+    </div>
+
+</nav>
+
+
+
+<div class="container mt-4">
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2>
+                Producción
+            </h2>
+
+            <p class="text-muted">
+                Registro y control de procesos de fabricación
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-secondary">← Volver al inicio</a>
+        <button
+            class="btn btn-primary"
+            onclick="abrirModal()"
+        >
+            + Nueva producción
+        </button>
+        </div>
+
+    </div>
+
+
+
+    <!-- INDICADORES -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Órdenes
+                    </h6>
+
+                    <h3 id="totalOrdenes">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Producción total
+                    </h6>
+
+                    <h3 id="produccionTotal">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Tiempo total
+                    </h6>
+
+                    <h3 id="tiempoTotal">
+                        0 min
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-3">
+
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">
+                        Productividad
+                    </h6>
+
+                    <h3 id="productividad">
+                        0
+                    </h3>
+
+                    <small class="text-muted">
+                        unidades/minuto
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- TABLA -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <strong>
+                Registros de producción
+            </strong>
+
+        </div>
+
+
+            <div class="card-body">
+
+                <div class="filter-controls mb-3" data-filter-controls>
+                    <input class="form-control" type="search" data-filter-target="#tablaProduccion" placeholder="Buscar por orden, producto, línea, máquina u operador...">
+                    <div class="quick-filter-buttons d-flex flex-wrap gap-2 mt-2" aria-label="Filtros de producción">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-value="">Todas</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" data-filter-value="Completada">Completadas</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-filter-value="En proceso">En proceso</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-clear>Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>Orden</th>
+
+                            <th>Producto</th>
+
+                            <th>Cantidad</th>
+
+                            <th>Fecha</th>
+
+                            <th>Línea</th>
+
+                            <th>Máquina</th>
+
+                            <th>Operador</th>
+
+                            <th>Materia prima consumida</th>
+
+                            <th>Duración</th>
+
+                            <th>Estado</th>
+
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="tablaProduccion">
+
+                        <tr>
+
+                            <td
+                                colspan="11"
+                                class="text-center"
+                            >
+                                Cargando producción...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- MODAL -->
+
+<div
+    class="modal fade"
+    id="modalProduccion"
+    tabindex="-1"
+>
+
+    <div class="modal-dialog modal-xl">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModal"
+                >
+                    Nueva producción
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+            <div class="modal-body">
+
+                <form id="formProduccion">
+
+
+                    <input
+                        type="hidden"
+                        id="produccionId"
+                    >
+
+
+                    <div class="row">
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Número de orden
+                            </label>
+
+                            <input
+                                type="text"
+                                id="orden"
+                                class="form-control"
+                                placeholder="ORD-001"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Producto
+                            </label>
+
+                            <select
+                                id="producto"
+                                class="form-select"
+                                onchange="cargarMateriasPrimasDelProducto()"
+                                required
+                            >
+
+                                <option value="">
+                                    Seleccionar producto
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Cantidad producida
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                id="cantidad_producida"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Fecha de producción
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                id="fecha_produccion"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Línea de producción
+                            </label>
+
+                            <input
+                                type="text"
+                                id="linea_produccion"
+                                class="form-control"
+                                placeholder="Línea 1"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4 mb-3">
+
+                            <label class="form-label">
+                                Máquina
+                            </label>
+
+                            <select
+                                id="maquina"
+                                class="form-select"
+                                onchange="actualizarLineaDesdeMaquina()"
+                                required
+                            >
+
+                                <option value="">
+                                    Seleccionar máquina
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Operador
+                            </label>
+
+                            <select
+                                id="operador"
+                                class="form-select"
+                            >
+
+                                <option value="">
+                                    Sin operador asignado
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Duración del proceso (minutos)
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                min="0.01"
+                                id="duracion_minutos"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Estado
+                            </label>
+
+                            <select
+                                id="estado"
+                                class="form-select"
+                            >
+
+                                <option value="Completada">
+                                    Completada
+                                </option>
+
+                                <option value="En proceso">
+                                    En proceso
+                                </option>
+
+                                <option value="Cancelada">
+                                    Cancelada
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Materia prima consumida
+                            </label>
+
+                            <div class="input-group mb-2">
+
+                                <select
+                                    id="materia_prima"
+                                    class="form-select"
+                                >
+                                    <option value="">
+                                        Selecciona primero un producto
+                                    </option>
+                                </select>
+
+                                <input
+                                    type="number"
+                                    id="cantidad_materia_prima"
+                                    class="form-control"
+                                    min="0.01"
+                                    step="0.01"
+                                    placeholder="Cantidad"
+                                >
+
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-primary"
+                                    onclick="agregarMateriaPrimaConsumida()"
+                                >
+                                    Agregar
+                                </button>
+
+                            </div>
+
+                            <div
+                                id="listaMateriaPrimaConsumida"
+                                class="list-group"
+                            ></div>
+
+                            <textarea
+                                id="materia_prima_consumida"
+                                hidden
+                            ></textarea>
+
+                        </div>
+
+
+                        <div class="col-12 mb-3">
+
+                            <label class="form-label">
+                                Observaciones
+                            </label>
+
+                            <textarea
+                                id="observaciones"
+                                class="form-control"
+                                rows="3"
+                            ></textarea>
+
+                        </div>
+
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="guardarProduccion()"
+                >
+                    Guardar
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+></script>
+
+
+<script>
+
+const API_URL =
+    "http://127.0.0.1:8000/api/produccion/";
+
+const PRODUCTOS_URL =
+    "http://127.0.0.1:8000/api/productos/";
+
+const MAQUINAS_URL =
+    "http://127.0.0.1:8000/api/maquinas/";
+
+const OPERADORES_URL =
+    "http://127.0.0.1:8000/api/operadores/";
+
+const MATERIA_PRIMA_URL =
+    "http://127.0.0.1:8000/api/materia-prima/";
+
+let modal;
+
+let materiasPrimas = [];
+
+let maquinasDisponibles = [];
+
+let materiasPrimasConsumidas = [];
+
+
+
+// ======================================
+// CARGAR PRODUCCIÓN
+// ======================================
+
+async function cargarProduccion(url = API_URL + "?page=1") {
+
+    try {
+
+        const respuesta =
+            await fetch(url);
+
+        const pagina =
+            await respuesta.json();
+        const datos = resultadoPagina(pagina);
+
+        mostrarProduccion(datos);
+
+        calcularIndicadores(datos);
+        renderizarPaginacion("tablaProduccion", pagina, cargarProduccion);
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "tablaProduccion"
+        ).innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="11"
+                    class="text-center text-danger"
+                >
+                    No se pudo cargar la producción.
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+// ======================================
+// MOSTRAR
+// ======================================
+
+function mostrarProduccion(datos) {
+
+    const tabla =
+        document.getElementById(
+            "tablaProduccion"
+        );
+
+    tabla.innerHTML = "";
+
+
+    if (datos.length === 0) {
+
+        tabla.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="11"
+                    class="text-center"
+                >
+                    No hay registros.
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    datos.forEach(item => {
+
+        const materiales = Array.isArray(
+            item.materia_prima_consumida
+        )
+            ? item.materia_prima_consumida
+            : [];
+
+        const materiaPrimaVisible = materiales.length
+            ? materiales.map(material =>
+                `${material.nombre || "Sin nombre"}: ${material.cantidad ?? 0} ${material.unidad || ""}`
+            ).join("<br>")
+            : '<span class="text-muted">Sin registrar</span>';
+
+        tabla.innerHTML += `
+
+            <tr>
+
+                <td>
+                    <strong>
+                        ${item.orden}
+                    </strong>
+                </td>
+
+                <td>
+                    ${item.producto_nombre}
+                </td>
+
+                <td>
+                    ${item.cantidad_producida}
+                </td>
+
+                <td>
+                    ${new Date(
+                        item.fecha_produccion
+                    ).toLocaleDateString()}
+                </td>
+
+                <td>
+                    ${item.linea_produccion}
+                </td>
+
+                <td>
+                    ${item.maquina_nombre}
+                </td>
+
+                <td>
+                    ${item.operador_nombre}
+                </td>
+
+                <td>
+                    ${materiaPrimaVisible}
+                </td>
+
+                <td>
+                    ${item.duracion_minutos} min
+                </td>
+
+                <td>
+
+                    <span class="badge
+                        ${
+                            item.estado === "Completada"
+                            ? "bg-success"
+                            : item.estado === "En proceso"
+                            ? "bg-warning text-dark"
+                            : "bg-danger"
+                        }
+                    ">
+
+                        ${item.estado}
+
+                    </span>
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-sm btn-warning"
+                        onclick="editarProduccion('${item.id}')"
+                    >
+                        Editar
+                    </button>
+
+                    <button
+                        class="btn btn-sm btn-danger"
+                        onclick="eliminarProduccion('${item.id}')"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+
+// ======================================
+// INDICADORES
+// ======================================
+
+function calcularIndicadores(datos) {
+
+    const total =
+        datos.length;
+
+
+    const cantidad =
+        datos.reduce(
+            (suma, item) =>
+                suma +
+                Number(
+                    item.cantidad_producida
+                ),
+            0
+        );
+
+
+    const tiempo =
+        datos.reduce(
+            (suma, item) =>
+                suma +
+                Number(
+                    item.duracion_minutos
+                ),
+            0
+        );
+
+
+    const productividad =
+        tiempo > 0
+            ? cantidad / tiempo
+            : 0;
+
+
+    document.getElementById(
+        "totalOrdenes"
+    ).textContent =
+        total;
+
+
+    document.getElementById(
+        "produccionTotal"
+    ).textContent =
+        cantidad.toFixed(2);
+
+
+    document.getElementById(
+        "tiempoTotal"
+    ).textContent =
+        tiempo.toFixed(2) + " min";
+
+
+    document.getElementById(
+        "productividad"
+    ).textContent =
+        productividad.toFixed(2);
+
+}
+
+
+
+// ======================================
+// CARGAR PRODUCTOS
+// ======================================
+
+async function cargarMateriasPrimas() {
+
+    try {
+
+        const respuesta =
+            await fetch(MATERIA_PRIMA_URL);
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo cargar la materia prima");
+        }
+
+        materiasPrimas = await respuesta.json();
+
+        cargarMateriasPrimasDelProducto();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+function cargarMateriasPrimasDelProducto() {
+
+    const productoId =
+        document.getElementById("producto").value;
+
+    const select =
+        document.getElementById("materia_prima");
+
+    select.innerHTML = productoId
+        ? '<option value="">Selecciona una materia prima</option>'
+        : '<option value="">Selecciona primero un producto</option>';
+
+    if (!productoId) {
+        return;
+    }
+
+    materiasPrimas
+        .filter(material =>
+            material.activo &&
+            (material.productos || []).map(String).includes(String(productoId))
+        )
+        .forEach(material => {
+
+            select.innerHTML += `
+                <option value="${material.id}">
+                    ${material.codigo} - ${material.nombre} (${material.unidad_medida})
+                </option>
+            `;
+
+        });
+
+}
+
+
+function renderizarMateriasPrimasConsumidas() {
+
+    const lista =
+        document.getElementById("listaMateriaPrimaConsumida");
+
+    lista.innerHTML = materiasPrimasConsumidas.length
+        ? materiasPrimasConsumidas.map((material, indice) => `
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <span>${material.nombre}: ${material.cantidad} ${material.unidad}</span>
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    onclick="eliminarMateriaPrimaConsumida(${indice})"
+                >
+                    Quitar
+                </button>
+            </div>
+        `).join("")
+        : '<div class="list-group-item text-muted">Sin materia prima agregada.</div>';
+
+    document.getElementById("materia_prima_consumida").value =
+        JSON.stringify(materiasPrimasConsumidas);
+
+}
+
+
+function agregarMateriaPrimaConsumida() {
+
+    const materialId =
+        document.getElementById("materia_prima").value;
+
+    const cantidad = Number(
+        document.getElementById("cantidad_materia_prima").value
+    );
+
+    const material = materiasPrimas.find(
+        item => String(item.id) === String(materialId)
+    );
+
+    if (!material || cantidad <= 0) {
+        alert("Selecciona una materia prima e indica una cantidad mayor que cero.");
+        return;
+    }
+
+    const existente = materiasPrimasConsumidas.find(
+        item => String(item.materia_prima_id) === String(material.id)
+    );
+
+    if (existente) {
+        existente.cantidad += cantidad;
+    }
+    else {
+        materiasPrimasConsumidas.push({
+            materia_prima_id: material.id,
+            codigo: material.codigo,
+            nombre: material.nombre,
+            cantidad,
+            unidad: material.unidad_medida,
+            costo_unitario: material.costo_unitario
+        });
+    }
+
+    document.getElementById("cantidad_materia_prima").value = "";
+
+    renderizarMateriasPrimasConsumidas();
+
+}
+
+
+function eliminarMateriaPrimaConsumida(indice) {
+
+    materiasPrimasConsumidas.splice(indice, 1);
+
+    renderizarMateriasPrimasConsumidas();
+
+}
+
+async function cargarProductos() {
+
+    try {
+
+        const respuesta =
+            await fetch(PRODUCTOS_URL);
+
+        const productos =
+            await respuesta.json();
+
+
+        const select =
+            document.getElementById(
+                "producto"
+            );
+
+
+        productos.forEach(producto => {
+
+            select.innerHTML += `
+
+                <option value="${producto.id}">
+
+                    ${producto.codigo}
+                    -
+                    ${producto.nombre}
+
+                </option>
+
+            `;
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+
+// ======================================
+// CARGAR MÁQUINAS
+// ======================================
+
+async function cargarMaquinas() {
+
+    try {
+
+        const respuesta =
+            await fetch(MAQUINAS_URL);
+
+        const maquinas =
+            await respuesta.json();
+
+
+        const select =
+            document.getElementById(
+                "maquina"
+            );
+
+
+        maquinasDisponibles = maquinas;
+
+        maquinas.forEach(maquina => {
+
+            select.innerHTML += `
+
+                <option value="${maquina.id}">
+
+                    ${maquina.identificacion}
+                    -
+                    ${maquina.nombre}
+
+                </option>
+
+            `;
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+
+// ======================================
+// CARGAR OPERADORES
+// ======================================
+
+async function cargarOperadores() {
+
+    try {
+
+        const respuesta =
+            await fetch(OPERADORES_URL);
+
+        const operadores =
+            await respuesta.json();
+
+
+        const select =
+            document.getElementById(
+                "operador"
+            );
+
+
+        operadores.forEach(operador => {
+
+            select.innerHTML += `
+
+                <option value="${operador.id}">
+
+                    ${operador.empleado_id}
+                    -
+                    ${operador.nombre}
+
+                </option>
+
+            `;
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+
+function actualizarLineaDesdeMaquina() {
+
+    const maquinaId = document.getElementById("maquina").value;
+    const maquina = maquinasDisponibles.find(
+        item => String(item.id) === String(maquinaId)
+    );
+
+    if (maquina) {
+        document.getElementById("linea_produccion").value =
+            maquina.linea_produccion || "";
+    }
+
+}
+
+
+
+// ======================================
+// ABRIR MODAL
+// ======================================
+
+function abrirModal() {
+
+    document
+        .getElementById(
+            "formProduccion"
+        )
+        .reset();
+
+    materiasPrimasConsumidas = [];
+
+    cargarMateriasPrimasDelProducto();
+
+    renderizarMateriasPrimasConsumidas();
+
+
+    document.getElementById(
+        "produccionId"
+    ).value = "";
+
+
+    document.getElementById(
+        "tituloModal"
+    ).textContent =
+        "Nueva producción";
+
+
+    modal.show();
+
+}
+
+
+
+// ======================================
+// GUARDAR
+// ======================================
+
+async function guardarProduccion() {
+
+    const id =
+        document.getElementById(
+            "produccionId"
+        ).value;
+
+    if (!document.getElementById("formProduccion").reportValidity()) {
+        return;
+    }
+
+
+    const productoSelect =
+        document.getElementById(
+            "producto"
+        );
+
+
+    const maquinaSelect =
+        document.getElementById(
+            "maquina"
+        );
+
+
+    const operadorSelect =
+        document.getElementById(
+            "operador"
+        );
+
+
+    const materiaPrima = materiasPrimasConsumidas;
+
+
+    const datos = {
+
+        orden:
+            document.getElementById(
+                "orden"
+            ).value,
+
+        producto_id:
+            productoSelect.value,
+
+        producto_nombre:
+            productoSelect
+                .options[
+                    productoSelect.selectedIndex
+                ].text,
+
+
+        cantidad_producida:
+            document.getElementById(
+                "cantidad_producida"
+            ).value,
+
+        fecha_produccion:
+            document.getElementById(
+                "fecha_produccion"
+            ).value,
+
+        linea_produccion:
+            document.getElementById(
+                "linea_produccion"
+            ).value,
+
+
+        maquina_id:
+            maquinaSelect.value,
+
+        maquina_nombre:
+            maquinaSelect
+                .options[
+                    maquinaSelect.selectedIndex
+                ].text,
+
+
+        operador_id:
+            operadorSelect.value,
+
+        operador_nombre:
+            operadorSelect
+                .options[
+                    operadorSelect.selectedIndex
+                ].text,
+
+
+        materia_prima_consumida:
+            materiaPrima,
+
+
+        duracion_minutos:
+            document.getElementById(
+                "duracion_minutos"
+            ).value,
+
+
+        estado:
+            document.getElementById(
+                "estado"
+            ).value,
+
+
+        observaciones:
+            document.getElementById(
+                "observaciones"
+            ).value
+
+    };
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+
+                id
+                    ? `${API_URL}${id}/`
+                    : API_URL,
+
+                {
+
+                    method:
+                        id
+                            ? "PUT"
+                            : "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify(datos)
+
+                }
+
+            );
+
+
+        if (!respuesta.ok) {
+
+            const error =
+                await respuesta.json();
+
+            console.error(error);
+
+            alert(
+                "No se pudo guardar el registro."
+            );
+
+            return;
+
+        }
+
+
+        modal.hide();
+
+        cargarProduccion();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ======================================
+// EDITAR
+// ======================================
+
+async function editarProduccion(id) {
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `${API_URL}${id}/`
+            );
+
+
+        const item =
+            await respuesta.json();
+
+
+        document.getElementById(
+            "produccionId"
+        ).value =
+            item.id;
+
+
+        document.getElementById(
+            "orden"
+        ).value =
+            item.orden;
+
+        document.getElementById(
+            "producto"
+        ).value =
+            item.producto_id || "";
+
+
+        document.getElementById(
+            "cantidad_producida"
+        ).value =
+            item.cantidad_producida;
+
+
+        document.getElementById(
+            "fecha_produccion"
+        ).value =
+            item.fecha_produccion
+                .slice(0, 16);
+
+
+        document.getElementById(
+            "linea_produccion"
+        ).value =
+            item.linea_produccion;
+
+        document.getElementById(
+            "maquina"
+        ).value =
+            item.maquina_id || "";
+
+        document.getElementById(
+            "operador"
+        ).value =
+            item.operador_id || "";
+
+
+        document.getElementById(
+            "duracion_minutos"
+        ).value =
+            item.duracion_minutos;
+
+
+        document.getElementById(
+            "estado"
+        ).value =
+            item.estado;
+
+
+        document.getElementById(
+            "observaciones"
+        ).value =
+            item.observaciones || "";
+
+        materiasPrimasConsumidas = Array.isArray(
+            item.materia_prima_consumida
+        )
+            ? item.materia_prima_consumida
+            : [];
+
+        cargarMateriasPrimasDelProducto();
+
+        renderizarMateriasPrimasConsumidas();
+
+
+        document.getElementById(
+            "tituloModal"
+        ).textContent =
+            "Editar producción";
+
+
+        modal.show();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "No se pudo cargar el registro."
+        );
+
+    }
+
+}
+
+
+
+// ======================================
+// ELIMINAR
+// ======================================
+
+async function eliminarProduccion(id) {
+
+    if (
+        !confirm(
+            "¿Deseas eliminar este registro?"
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+
+                `${API_URL}${id}/`,
+
+                {
+                    method: "DELETE"
+                }
+
+            );
+
+
+        if (!respuesta.ok) {
+
+            alert(
+                "No se pudo eliminar."
+            );
+
+            return;
+
+        }
+
+
+        cargarProduccion();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ======================================
+// INICIALIZAR
+// ======================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    async () => {
+
+        modal =
+            new bootstrap.Modal(
+                document.getElementById(
+                    "modalProduccion"
+                )
+            );
+
+
+        await cargarProductos();
+
+        await cargarMateriasPrimas();
+
+        await cargarMaquinas();
+
+        await cargarOperadores();
+
+        await cargarProduccion();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

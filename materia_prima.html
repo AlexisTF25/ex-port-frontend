@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Materia Prima - EX-Prot</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/materia_prima.css">
+
+</head>
+<script src="js/paginacion.js"></script>
+<script src="js/filtros_rapidos.js"></script>
+
+
+<body class="bg-light">
+
+
+<nav class="navbar navbar-dark bg-dark">
+
+    <div class="container-fluid">
+
+        <span class="navbar-brand">
+            EX-Prot
+        </span>
+
+        <span class="text-white">
+            Gestión de Materia Prima
+        </span>
+
+    </div>
+
+</nav>
+
+
+<div class="container mt-4">
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <h2>
+                Materia Prima
+            </h2>
+
+            <p class="text-muted">
+                Control de materiales utilizados en fabricación
+            </p>
+
+        </div>
+
+
+        <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-secondary">← Volver al inicio</a>
+        <button
+            class="btn btn-primary"
+            onclick="abrirModal()"
+        >
+            + Nueva materia prima
+        </button>
+        </div>
+
+    </div>
+
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <strong>
+                Lista de materia prima
+            </strong>
+
+        </div>
+
+
+            <div class="card-body">
+
+                <div class="filter-controls mb-3" data-filter-controls>
+                    <input class="form-control" type="search" data-filter-target="#tablaMateriaPrima" placeholder="Buscar por código, material, tipo, unidad o estado...">
+                    <div class="quick-filter-buttons d-flex flex-wrap gap-2 mt-2" aria-label="Filtros de materia prima">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-value="">Todas</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" data-filter-value="Activo">Activas</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-clear>Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Código</th>
+
+                            <th>Nombre</th>
+
+                            <th>Tipo</th>
+
+                            <th>Unidad</th>
+
+                            <th>Disponible</th>
+
+                            <th>Consumida</th>
+
+                            <th>Costo</th>
+
+                            <th>Producto / tipo</th>
+
+                            <th>Estado</th>
+
+                            <th>Acciones</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="tablaMateriaPrima">
+
+                        <tr>
+
+                            <td
+                                colspan="11"
+                                class="text-center"
+                            >
+                                Cargando información...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- MODAL -->
+
+<div
+    class="modal fade"
+    id="modalMateriaPrima"
+    tabindex="-1"
+>
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+
+            <div class="modal-header">
+
+                <h5
+                    class="modal-title"
+                    id="tituloModal"
+                >
+                    Nueva materia prima
+                </h5>
+
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                ></button>
+
+            </div>
+
+
+
+            <div class="modal-body">
+
+                <form id="formMateriaPrima">
+
+                    <input
+                        type="hidden"
+                        id="materiaPrimaId"
+                    >
+
+
+                    <div class="row">
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Código
+                            </label>
+
+                            <input
+                                type="text"
+                                id="codigo"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Nombre
+                            </label>
+
+                            <input
+                                type="text"
+                                id="nombre"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Tipo de material
+                            </label>
+
+                            <input
+                                type="text"
+                                id="tipo_material"
+                                class="form-control"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Unidad de medida
+                            </label>
+
+                            <input
+                                type="text"
+                                id="unidad_medida"
+                                class="form-control"
+                                placeholder="kg, pieza, litro..."
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Cantidad disponible
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                id="cantidad_disponible"
+                                class="form-control"
+                                min="0"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Cantidad consumida
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                id="cantidad_consumida"
+                                class="form-control"
+                                min="0"
+                                value="0"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Costo unitario
+                            </label>
+
+                            <input
+                                type="number"
+                                step="0.01"
+                                id="costo_unitario"
+                                class="form-control"
+                                min="0"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label">
+                                Estado
+                            </label>
+
+                            <select
+                                id="activo"
+                                class="form-select"
+                            >
+
+                                <option value="true">
+                                    Activo
+                                </option>
+
+                                <option value="false">
+                                    Inactivo
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+
+                        <div class="col-12 mb-3">
+
+                            <label class="form-label">
+                                Productos y tipos donde se utiliza
+                            </label>
+
+                            <select
+                                id="productos"
+                                class="form-select"
+                                multiple
+                                required
+                            >
+
+                            </select>
+
+                            <small class="text-muted">
+                                Selecciona los productos compatibles. La materia prima
+                                solo estará disponible en producción para esos productos.
+                            </small>
+
+                        </div>
+
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+
+            <div class="modal-footer">
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Cancelar
+                </button>
+
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="guardarMateriaPrima()"
+                >
+                    Guardar
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+></script>
+
+
+
+<script>
+
+const API_URL =
+    "http://127.0.0.1:8000/api/materia-prima/";
+
+const PRODUCTOS_URL =
+    "http://127.0.0.1:8000/api/productos/";
+
+let modal;
+
+
+
+// ==========================================
+// CARGAR MATERIA PRIMA
+// ==========================================
+
+async function cargarMateriaPrima(url = API_URL + "?page=1") {
+
+    try {
+
+        const respuesta =
+            await fetch(url);
+
+        if (!respuesta.ok) {
+            throw new Error(
+                "Error al obtener materia prima"
+            );
+        }
+
+        const pagina =
+            await respuesta.json();
+        const datos = resultadoPagina(pagina);
+
+        mostrarMateriaPrima(datos);
+        renderizarPaginacion("tablaMateriaPrima", pagina, cargarMateriaPrima);
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById(
+            "tablaMateriaPrima"
+        ).innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="11"
+                    class="text-center text-danger"
+                >
+                    No se pudo cargar la información.
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+}
+
+
+
+// ==========================================
+// MOSTRAR MATERIA PRIMA
+// ==========================================
+
+function mostrarMateriaPrima(datos) {
+
+    const tabla =
+        document.getElementById(
+            "tablaMateriaPrima"
+        );
+
+    tabla.innerHTML = "";
+
+
+    if (datos.length === 0) {
+
+        tabla.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="11"
+                    class="text-center"
+                >
+                    No hay materia prima registrada.
+                </td>
+
+            </tr>
+
+        `;
+
+        return;
+
+    }
+
+
+    datos.forEach(mp => {
+
+        const productos =
+            mp.productos_detalle
+            ?.map(p => `${p.nombre} (${p.categoria || "Sin tipo"})`)
+            .join(", ") || "Sin productos";
+
+
+        const cantidad =
+            Number(mp.cantidad_disponible);
+
+
+        const consumida =
+            Number(mp.cantidad_consumida);
+
+
+        const stockBajo =
+            cantidad <= 0;
+
+
+        tabla.innerHTML += `
+
+            <tr>
+
+                <td>
+                    ${mp.id}
+                </td>
+
+                <td>
+                    <strong>
+                        ${mp.codigo}
+                    </strong>
+                </td>
+
+                <td>
+                    ${mp.nombre}
+                </td>
+
+                <td>
+                    ${mp.tipo_material}
+                </td>
+
+                <td>
+                    ${mp.unidad_medida}
+                </td>
+
+                <td
+                    class="${
+                        stockBajo
+                        ? 'text-danger fw-bold'
+                        : ''
+                    }"
+                >
+                    ${cantidad}
+                </td>
+
+                <td>
+                    ${consumida}
+                </td>
+
+                <td>
+                    $${Number(
+                        mp.costo_unitario
+                    ).toFixed(2)}
+                </td>
+
+                <td>
+                    ${productos}
+                </td>
+
+                <td>
+
+                    ${
+                        mp.activo
+
+                        ? `<span class="badge bg-success">
+                            Activo
+                           </span>`
+
+                        : `<span class="badge bg-secondary">
+                            Inactivo
+                           </span>`
+                    }
+
+                </td>
+
+                <td>
+
+                    <button
+                        class="btn btn-sm btn-warning"
+                        onclick="editarMateriaPrima('${mp.id}')"
+                    >
+                        Editar
+                    </button>
+
+
+                    <button
+                        class="btn btn-sm btn-danger"
+                        onclick="eliminarMateriaPrima('${mp.id}')"
+                    >
+                        Eliminar
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+
+// ==========================================
+// CARGAR PRODUCTOS
+// ==========================================
+
+async function cargarProductos() {
+
+    try {
+
+        const respuesta =
+            await fetch(PRODUCTOS_URL);
+
+        const productos =
+            await respuesta.json();
+
+
+        const select =
+            document.getElementById(
+                "productos"
+            );
+
+
+        select.innerHTML = "";
+
+
+        productos.forEach(producto => {
+
+            select.innerHTML += `
+
+                <option value="${producto.id}">
+
+                    ${producto.codigo} - ${producto.nombre}
+                    (${producto.categoria || "Sin tipo"})
+
+                </option>
+
+            `;
+
+        });
+
+    }
+    catch (error) {
+
+        console.error(
+            "Error cargando productos:",
+            error
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// ABRIR MODAL
+// ==========================================
+
+function abrirModal() {
+
+    document
+        .getElementById(
+            "formMateriaPrima"
+        )
+        .reset();
+
+
+    document.getElementById(
+        "materiaPrimaId"
+    ).value = "";
+
+
+    document.getElementById(
+        "tituloModal"
+    ).textContent =
+        "Nueva materia prima";
+
+
+    const select =
+        document.getElementById(
+            "productos"
+        );
+
+
+    Array.from(
+        select.options
+    ).forEach(option => {
+
+        option.selected = false;
+
+    });
+
+
+    modal.show();
+
+}
+
+
+
+// ==========================================
+// GUARDAR
+// ==========================================
+
+async function guardarMateriaPrima() {
+
+    const id =
+        document.getElementById(
+            "materiaPrimaId"
+        ).value;
+
+
+    const formulario = document.getElementById(
+        "formMateriaPrima"
+    );
+
+    if (!formulario.reportValidity()) {
+        return;
+    }
+
+
+    const productosSeleccionados =
+        Array.from(
+            document.getElementById("productos").selectedOptions
+        ).map(option => option.value);
+
+
+    const datos = {
+
+        codigo:
+            document.getElementById(
+                "codigo"
+            ).value.trim(),
+
+        nombre:
+            document.getElementById(
+                "nombre"
+            ).value.trim(),
+
+        tipo_material:
+            document.getElementById(
+                "tipo_material"
+            ).value.trim(),
+
+        unidad_medida:
+            document.getElementById(
+                "unidad_medida"
+            ).value.trim(),
+
+        cantidad_disponible:
+            parseFloat(
+                document.getElementById(
+                    "cantidad_disponible"
+                ).value
+            ),
+
+        cantidad_consumida:
+            parseFloat(
+                document.getElementById(
+                    "cantidad_consumida"
+                ).value
+            ),
+
+        costo_unitario:
+            parseFloat(
+                document.getElementById(
+                    "costo_unitario"
+                ).value
+            ),
+
+        productos: productosSeleccionados,
+
+        activo:
+            document.getElementById(
+                "activo"
+            ).value === "true"
+
+    };
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+                id
+                    ? `${API_URL}${id}/`
+                    : API_URL,
+                {
+
+                    method:
+                        id
+                            ? "PUT"
+                            : "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(datos)
+
+                }
+            );
+
+
+        if (!respuesta.ok) {
+            let error;
+
+            try {
+                error = await respuesta.json();
+            }
+            catch {
+                error = await respuesta.text();
+            }
+
+            console.error(error);
+
+            let mensajeError = "No se pudo guardar la materia prima.";
+            
+            if (typeof error === "object") {
+                if (error.codigo) {
+                    mensajeError = "El código ya existe. Por favor usa otro código.";
+                } else if (error.nombre) {
+                    mensajeError = "Error: " + (error.nombre[0] || "Error en el nombre");
+                }
+            }
+
+            alert(mensajeError);
+
+            return;
+
+        }
+
+
+        modal.hide();
+
+        cargarMateriaPrima();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// EDITAR
+// ==========================================
+
+async function editarMateriaPrima(id) {
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `${API_URL}${id}/`
+            );
+
+
+        const mp =
+            await respuesta.json();
+
+
+        document.getElementById(
+            "materiaPrimaId"
+        ).value =
+            mp.id;
+
+
+        document.getElementById(
+            "codigo"
+        ).value =
+            mp.codigo;
+
+
+        document.getElementById(
+            "nombre"
+        ).value =
+            mp.nombre;
+
+
+        document.getElementById(
+            "tipo_material"
+        ).value =
+            mp.tipo_material;
+
+
+        document.getElementById(
+            "unidad_medida"
+        ).value =
+            mp.unidad_medida;
+
+
+        document.getElementById(
+            "cantidad_disponible"
+        ).value =
+            mp.cantidad_disponible;
+
+
+        document.getElementById(
+            "cantidad_consumida"
+        ).value =
+            mp.cantidad_consumida;
+
+
+        document.getElementById(
+            "costo_unitario"
+        ).value =
+            mp.costo_unitario;
+
+
+        document.getElementById(
+            "activo"
+        ).value =
+            mp.activo
+                ? "true"
+                : "false";
+
+
+        const select =
+            document.getElementById(
+                "productos"
+            );
+
+        const productosAsignados =
+            Array.isArray(mp.productos)
+                ? mp.productos.map(String)
+                : [];
+
+
+        Array.from(
+            select.options
+        ).forEach(option => {
+
+            option.selected =
+                productosAsignados.includes(
+                    option.value
+                );
+
+        });
+
+
+        document.getElementById(
+            "tituloModal"
+        ).textContent =
+            "Editar materia prima";
+
+
+        modal.show();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "No se pudo cargar la materia prima."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// ELIMINAR
+// ==========================================
+
+async function eliminarMateriaPrima(id) {
+
+    if (
+        !confirm(
+            "¿Deseas eliminar esta materia prima?"
+        )
+    ) {
+        return;
+    }
+
+
+    try {
+
+        const respuesta =
+            await fetch(
+                `${API_URL}${id}/`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+
+        if (!respuesta.ok) {
+
+            alert(
+                "No se pudo eliminar."
+            );
+
+            return;
+
+        }
+
+
+        cargarMateriaPrima();
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Error de conexión con la API."
+        );
+
+    }
+
+}
+
+
+
+// ==========================================
+// INICIALIZAR
+// ==========================================
+
+document.addEventListener(
+    "DOMContentLoaded",
+    async () => {
+
+        modal =
+            new bootstrap.Modal(
+                document.getElementById(
+                    "modalMateriaPrima"
+                )
+            );
+
+
+        await cargarProductos();
+
+        await cargarMateriaPrima();
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>

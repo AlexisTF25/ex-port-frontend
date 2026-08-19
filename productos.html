@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - EX-Prot</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="css/productos.css">
+</head>
+<script src="js/paginacion.js"></script>
+<script src="js/filtros_rapidos.js"></script>
+
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">EX-Prot</span>
+
+            <span class="text-white">
+                Gestión de Productos
+            </span>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+
+        <!-- Título -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2>Productos</h2>
+                <p class="text-muted">
+                    Administración del catálogo de productos
+                </p>
+            </div>
+
+            <div class="d-flex gap-2">
+                <a href="index.html" class="btn btn-outline-secondary">← Volver al inicio</a>
+                <button class="btn btn-primary" onclick="abrirModal()">
+                    + Nuevo producto
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <strong>Lista de productos</strong>
+            </div>
+
+            <div class="card-body">
+
+                <div class="filter-controls mb-3" data-filter-controls>
+                    <input class="form-control" type="search" data-filter-target="#tablaProductos" placeholder="Buscar por código, producto, categoría, unidad o estado...">
+                    <div class="quick-filter-buttons d-flex flex-wrap gap-2 mt-2" aria-label="Filtros de productos">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-value="">Todos</button>
+                        <button type="button" class="btn btn-sm btn-outline-success" data-filter-value="Activo">Activos</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-filter-clear>Limpiar</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>N.º</th>
+                                <th>Código</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Unidad</th>
+                                <th>Stock</th>
+                                <th>Stock mínimo</th>
+                                <th>Precio</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaProductos">
+                            <tr>
+                                <td colspan="10" class="text-center">
+                                    Cargando productos...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Modal -->
+    <div
+        class="modal fade"
+        id="modalProducto"
+        tabindex="-1"
+        aria-hidden="true"
+    >
+
+        <div class="modal-dialog modal-lg">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5
+                        class="modal-title"
+                        id="tituloModal"
+                    >
+                        Nuevo producto
+                    </h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                    ></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form id="formProducto">
+
+                        <input
+                            type="hidden"
+                            id="productoId"
+                        >
+
+                        <div class="row">
+
+                            <!-- Nombre -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Nombre
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="nombre"
+                                    class="form-control"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Código -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Código
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="codigo"
+                                    class="form-control"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Categoría -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Categoría
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="categoria"
+                                    class="form-control"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Unidad -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Unidad de medida
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="unidad_medida"
+                                    class="form-control"
+                                    placeholder="pieza, kg, litro..."
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Stock -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Stock
+                                </label>
+
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    id="stock"
+                                    class="form-control"
+                                    value="0"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Stock mínimo -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Stock mínimo
+                                </label>
+
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    id="stock_minimo"
+                                    class="form-control"
+                                    value="0"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Precio -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Precio
+                                </label>
+
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    id="precio"
+                                    class="form-control"
+                                    required
+                                >
+
+                            </div>
+
+                            <!-- Estado -->
+                            <div class="col-md-6 mb-3">
+
+                                <label class="form-label">
+                                    Estado
+                                </label>
+
+                                <select
+                                    id="activo"
+                                    class="form-select"
+                                >
+                                    <option value="true">
+                                        Activo
+                                    </option>
+
+                                    <option value="false">
+                                        Inactivo
+                                    </option>
+                                </select>
+
+                            </div>
+
+                            <!-- Descripción -->
+                            <div class="col-12 mb-3">
+
+                                <label class="form-label">
+                                    Descripción
+                                </label>
+
+                                <textarea
+                                    id="descripcion"
+                                    class="form-control"
+                                    rows="3"
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="guardarProducto()"
+                    >
+                        Guardar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bootstrap -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    ></script>
+
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:8000/api/productos/";
+
+        let modal;
+
+
+        // =========================
+        // CARGAR PRODUCTOS
+        // =========================
+
+        async function cargarProductos(url = API_URL + "?page=1") {
+
+            try {
+
+                const respuesta = await fetch(url);
+
+                if (!respuesta.ok) {
+                    throw new Error("Error al obtener productos");
+                }
+
+                const pagina = await respuesta.json();
+                const productos = resultadoPagina(pagina);
+
+                mostrarProductos(productos);
+                renderizarPaginacion("tablaProductos", pagina, cargarProductos);
+
+            } catch (error) {
+
+                console.error(error);
+
+                document.getElementById("tablaProductos").innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center text-danger">
+                            No se pudieron cargar los productos.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+
+        // =========================
+        // MOSTRAR PRODUCTOS
+        // =========================
+
+        function mostrarProductos(productos) {
+
+            const tabla =
+                document.getElementById("tablaProductos");
+
+            tabla.innerHTML = "";
+
+            if (productos.length === 0) {
+
+                tabla.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="text-center">
+                            No hay productos registrados.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+
+            productos.forEach((producto, indice) => {
+
+                const stockBajo =
+                    Number(producto.stock) <=
+                    Number(producto.stock_minimo);
+
+                tabla.innerHTML += `
+
+                    <tr>
+
+                        <td>${indice + 1}</td>
+
+                        <td>
+                            <strong>${producto.codigo}</strong>
+                        </td>
+
+                        <td>
+                            ${producto.nombre}
+                        </td>
+
+                        <td>
+                            ${producto.categoria}
+                        </td>
+
+                        <td>
+                            ${producto.unidad_medida}
+                        </td>
+
+                        <td class="${stockBajo ? 'text-danger fw-bold' : ''}">
+                            ${producto.stock}
+                        </td>
+
+                        <td>
+                            ${producto.stock_minimo}
+                        </td>
+
+                        <td>
+                            $${Number(producto.precio).toFixed(2)}
+                        </td>
+
+                        <td>
+
+                            ${
+                                producto.activo
+
+                                ? `<span class="badge bg-success">
+                                    Activo
+                                   </span>`
+
+                                : `<span class="badge bg-secondary">
+                                    Inactivo
+                                   </span>`
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <button
+                                class="btn btn-sm btn-warning"
+                                onclick="editarProducto('${producto.id}')"
+                            >
+                                Editar
+                            </button>
+
+                            <button
+                                class="btn btn-sm btn-danger"
+                                onclick="eliminarProducto('${producto.id}')"
+                            >
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            });
+
+        }
+
+
+        // =========================
+        // ABRIR MODAL
+        // =========================
+
+        function abrirModal() {
+
+            document.getElementById("formProducto").reset();
+
+            document.getElementById("productoId").value = "";
+
+            document.getElementById("tituloModal").textContent =
+                "Nuevo producto";
+
+            modal.show();
+
+        }
+
+
+        // =========================
+        // GUARDAR PRODUCTO
+        // =========================
+
+        async function guardarProducto() {
+
+            const id =
+                document.getElementById("productoId").value;
+
+            // Validar que el formulario sea válido
+            const form = document.getElementById("formProducto");
+            if (!form.checkValidity()) {
+                alert("Por favor completa todos los campos requeridos");
+                return;
+            }
+
+            const producto = {
+
+                nombre:
+                    document.getElementById("nombre").value.trim(),
+
+                codigo:
+                    document.getElementById("codigo").value.trim(),
+
+                descripcion:
+                    document.getElementById("descripcion").value.trim(),
+
+                categoria:
+                    document.getElementById("categoria").value.trim(),
+
+                unidad_medida:
+                    document.getElementById("unidad_medida").value.trim(),
+
+                stock:
+                    parseFloat(document.getElementById("stock").value),
+
+                stock_minimo:
+                    parseFloat(document.getElementById("stock_minimo").value),
+
+                precio:
+                    parseFloat(document.getElementById("precio").value),
+
+                activo:
+                    document.getElementById("activo").value === "true"
+
+            };
+
+
+            try {
+
+                const respuesta = await fetch(
+                    id ? `${API_URL}${id}/` : API_URL,
+                    {
+                        method: id ? "PUT" : "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify(producto)
+                    }
+                );
+
+
+                if (!respuesta.ok) {
+
+                    const error =
+                        await respuesta.json();
+
+                    console.error(error);
+
+                    // Mostrar error específico del servidor
+                    let mensajeError = "No se pudo guardar el producto.";
+                    if (error.codigo) {
+                        mensajeError = "El código ya existe. Por favor usa otro código.";
+                    } else if (error.nombre) {
+                        mensajeError = "Error en el nombre: " + error.nombre[0];
+                    }
+
+                    alert(mensajeError);
+
+                    return;
+                }
+
+
+                modal.hide();
+
+                cargarProductos();
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Error de conexión con la API."
+                );
+
+            }
+
+        }
+
+
+        // =========================
+        // EDITAR PRODUCTO
+        // =========================
+
+        async function editarProducto(id) {
+
+            try {
+
+                const respuesta =
+                    await fetch(`${API_URL}${id}/`);
+
+                const producto =
+                    await respuesta.json();
+
+
+                document.getElementById("productoId").value =
+                    producto.id;
+
+                document.getElementById("nombre").value =
+                    producto.nombre;
+
+                document.getElementById("codigo").value =
+                    producto.codigo;
+
+                document.getElementById("descripcion").value =
+                    producto.descripcion || "";
+
+                document.getElementById("categoria").value =
+                    producto.categoria;
+
+                document.getElementById("unidad_medida").value =
+                    producto.unidad_medida;
+
+                document.getElementById("stock").value =
+                    producto.stock;
+
+                document.getElementById("stock_minimo").value =
+                    producto.stock_minimo;
+
+                document.getElementById("precio").value =
+                    producto.precio;
+
+                document.getElementById("activo").value =
+                    producto.activo ? "true" : "false";
+
+
+                document.getElementById("tituloModal").textContent =
+                    "Editar producto";
+
+
+                modal.show();
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "No se pudo cargar el producto."
+                );
+
+            }
+
+        }
+
+
+        // =========================
+        // ELIMINAR PRODUCTO
+        // =========================
+
+        async function eliminarProducto(id) {
+
+            const confirmar =
+                confirm(
+                    "¿Deseas eliminar este producto?"
+                );
+
+
+            if (!confirmar) {
+                return;
+            }
+
+
+            try {
+
+                const respuesta =
+                    await fetch(
+                        `${API_URL}${id}/`,
+                        {
+                            method: "DELETE"
+                        }
+                    );
+
+
+                if (!respuesta.ok) {
+
+                    alert(
+                        "No se pudo eliminar el producto."
+                    );
+
+                    return;
+                }
+
+
+                cargarProductos();
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Error de conexión con la API."
+                );
+
+            }
+
+        }
+
+
+        // =========================
+        // INICIALIZAR
+        // =========================
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                modal =
+                    new bootstrap.Modal(
+                        document.getElementById(
+                            "modalProducto"
+                        )
+                    );
+
+                cargarProductos();
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
